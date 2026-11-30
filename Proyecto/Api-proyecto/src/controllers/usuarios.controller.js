@@ -44,6 +44,28 @@ function validar(datos = {}) {
   return null;
 }
 
+function buscar(id) {
+  return usuarios.find((usuario) => usuario._id === id); 
+} 
+
+
+function listar(req, res) { 
+  const { sexo } = req.query;
+  const resultado = sexo 
+    ? usuarios.filter((usuario) => String(usuario.sexo).toLowerCase() === String(sexo).trim().toLowerCase()) 
+    : usuarios; 
+  res.json(resultado);
+} 
+
+
+function obtener(req, res) { 
+  const usuario = buscar(req.params.id); 
+  if (!usuario) { 
+    return res.status(404).json({ mensaje: 'El usuario no existe' }); 
+  } 
+  res.json(usuario);
+}
+
 function crear(req, res) {
   const error = validar(req.body);
   if (error) {
@@ -84,4 +106,4 @@ function crear(req, res) {
   });
 }
 
-module.exports = { crear };
+module.exports = { listar, obtener, crear };

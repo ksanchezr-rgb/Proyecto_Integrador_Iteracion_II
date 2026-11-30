@@ -24,6 +24,23 @@ function validar(datos = {}) {
   return null;
 }
 
+function buscar(id) { 
+  return metodologias.find((item) => item._id === id);
+} 
+
+function listar(req, res) { 
+  res.json(metodologias); 
+} 
+
+
+function obtener(req, res) { 
+  const metodologia = buscar(req.params.id); 
+  if (!metodologia) { 
+    return res.status(404).json({ mensaje: 'La metodología no existe' }); 
+  } 
+  res.json(metodologia); 
+} 
+
 function crear(req, res) {
   const error = validar(req.body);
   if (error) {
@@ -54,4 +71,4 @@ function crear(req, res) {
   });
 }
 
-module.exports = { crear };
+module.exports = { listar, obtener, crear };

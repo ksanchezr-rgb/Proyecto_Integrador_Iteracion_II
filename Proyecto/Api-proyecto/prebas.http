@@ -44,8 +44,8 @@ POST http://localhost:4000/api/metodologias
 Content-Type: application/json
 
 {
-  "codigo": "MET-002",
-  "nombre": "Aprendizaje Basado en Proyectos",
+  "codigo": "MET-003",
+  "nombre": "Aprendizaje en Proyectos",
   "descripcion": "Metodología práctica centrada en proyectos reales"
 }
 
@@ -54,7 +54,7 @@ POST http://localhost:4000/api/certificaciones
 Content-Type: application/json
 
 {
-  "codigo": "6002",
+  "codigo": "6003",
   "nombre": "AWS Certified Solutions Architect",
   "descripcion": "Certificación en arquitectura en la nube"
 }
@@ -64,16 +64,40 @@ POST http://localhost:4000/api/usuarios
 Content-Type: application/json
 
 {
-  "nombre": "carlos",
-  "primerApellido": "Benítez",
+  "nombre": "carla",
+  "primerApellido": "López",
   "segundoApellido": "López",
-  "identificacion": "112144489567",
-  "correo": "carlosB@ucenfotec.ac.cr",
-  "telefono": "84455451",
-  "contrasena": "Password22",
+  "identificacion": "118450121",
+  "correo": "carlaB@ucenfotec.ac.cr",
+  "telefono": "84455251",
+  "contrasena": "Password23",
   "fechaNacimiento": "2005-05-10",
   "edadCalculada": "26 años",
-  "sexo": "Masculino",
+  "sexo": "Femenino",
   "imagenPerfil": "avatar_default.png"
 }
 
+### Listar metodologías
+GET {{api}}/metodologias
+
+### Obtener metodología inexistente (404)
+GET {{api}}/metodologias/999
+
+### Listar certificaciones
+GET {{api}}/certificaciones
+
+### Obtener certificación inexistente (404)
+GET {{api}}/certificaciones/999
+
+### Listar usuarios
+GET {{api}}/usuarios
+
+### Filtrar usuarios por sexo
+GET {{api}}/usuarios?sexo=Masculino
+
+### Obtener usuario inexistente (404)
+GET {{api}}/usuarios/999
+
+### Obtener metodología existente por ID (200)
+GET {{api}}/metodologias/c2503d78-f9c8-4711-a32f-653eae109b33
+```

@@ -23,6 +23,22 @@ function validar(datos = {}) {
 
   return null;
 }
+function buscar(id) {
+  return certificaciones.find((item) => item._id === id);
+}
+
+
+function listar(req, res) {
+  res.json(certificaciones);
+}
+
+function obtener(req, res) {
+  const certificacion = buscar(req.params.id);
+  if (!certificacion) {
+    return res.status(404).json({ mensaje: 'La certificación no existe' });
+  }
+  res.json(certificacion);
+}
 
 function crear(req, res) {
   const error = validar(req.body);
@@ -54,4 +70,4 @@ function crear(req, res) {
   });
 }
 
-module.exports = { crear };
+module.exports = { listar, obtener, crear };

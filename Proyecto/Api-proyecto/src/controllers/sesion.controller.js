@@ -38,6 +38,12 @@ function iniciar(req, res) {
     return res.status(401).json({ mensaje: 'Correo o contraseña incorrectos.' });
   }
 
+  if (!usuario.rol) {
+    return res.status(403).json({
+      mensaje: 'Su cuenta aún no tiene un rol asignado. Contacte al Administrador.'
+    });
+  }
+
   const token = sesiones.crear(usuario._id);
   cookies.escribir(res, 'sesion', token, sesiones.DURACION_MS / 1000);
 

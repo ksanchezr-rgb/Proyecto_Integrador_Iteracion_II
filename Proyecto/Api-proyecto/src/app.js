@@ -12,6 +12,7 @@ const tematicasRoutes = require('./routes/tematicas.routes');
 const nivelesRoutes = require('./routes/niveles.routes');
 const rutaNoEncontrada = require('./middlewares/rutaNoEncontrada');
 const manejarErrores = require('./middlewares/manejarErrores');
+const escuelasRoutes = require('./routes/escuelas.routes');
 
 const app = express();
 
@@ -30,7 +31,8 @@ app.get('/api', (req, res) => {
         mensaje: 'API de Desarrollo Curricular funcionando'
     });
 });
-// Rutas para registrar carreras.
+
+// Rutas para registrar los catalogos y forms.
 app.use('/api/carreras', carrerasRoutes);
 app.use('/api/metodologias', metodologiasRoutes);
 app.use('/api/certificaciones', certificacionesRoutes);
@@ -50,3 +52,4 @@ const puerto = process.env.PORT || 4000;
 app.listen(puerto, () => {
     console.log(`API en http://localhost:${puerto}`);
 });
+

@@ -101,3 +101,181 @@ GET {{api}}/usuarios/999
 ### Obtener metodología existente por ID (200)
 GET {{api}}/metodologias/c2503d78-f9c8-4711-a32f-653eae109b33
 ```
+
+
+
+###  CERTIFICACIONES: PUT y DELETE
+
+### Actualizar certificación existente (200)
+PUT {{api}}/certificaciones/<ID_CERTIFICACION>
+Content-Type: application/json
+
+{
+  "codigo": "6002",
+  "nombre": "AWS Certified Solutions Architect - Associate",
+  "descripcion": "Certificación actualizada en arquitectura en la nube"
+}
+
+### Actualizar certificación con datos inválidos / faltantes (400)
+PUT {{api}}/certificaciones/<ID_CERTIFICACION>
+Content-Type: application/json
+
+{
+  "codigo": "ABC",
+  "nombre": "",
+  "descripcion": "Sin nombre ni código numérico"
+}
+
+### Actualizar certificación inexistente (404)
+PUT {{api}}/certificaciones/no-existe-id
+Content-Type: application/json
+
+{
+  "codigo": "6099",
+  "nombre": "Certificación inexistente",
+  "descripcion": "Prueba 404"
+}
+
+### Actualizar certificación con código duplicado (409) — requiere otra certificación creada previamente con otro _id
+PUT {{api}}/certificaciones/<ID_CERTIFICACION_2>
+Content-Type: application/json
+
+{
+  "codigo": "6002",
+  "nombre": "Certificación duplicada",
+  "descripcion": "Intento de usar código ya existente"
+}
+
+### Eliminar certificación inexistente (404)
+DELETE {{api}}/certificaciones/no-existe-id
+
+### Eliminar certificación existente (200)
+DELETE {{api}}/certificaciones/<ID_CERTIFICACION>
+
+
+
+
+###  METODOLOGÍAS: PUT y DELETE
+
+### Actualizar metodología existente (200)
+PUT {{api}}/metodologias/<ID_METODOLOGIA>
+Content-Type: application/json
+
+{
+  "codigo": "MET-002",
+  "nombre": "Aprendizaje Basado en Proyectos (ABP)",
+  "descripcion": "Metodología práctica actualizada"
+}
+
+### Actualizar metodología con datos inválidos (400)
+PUT {{api}}/metodologias/<ID_METODOLOGIA>
+Content-Type: application/json
+
+{
+  "codigo": "MET 002",
+  "nombre": "Metodología inválida",
+  "descripcion": "Código con espacio"
+}
+
+### Actualizar metodología inexistente (404)
+PUT {{api}}/metodologias/no-existe-id
+Content-Type: application/json
+
+{
+  "codigo": "MET-999",
+  "nombre": "Metodología inexistente",
+  "descripcion": "Prueba 404"
+}
+
+### Actualizar metodología con código duplicado (409) — requiere otra metodología creada previamente con otro _id
+PUT {{api}}/metodologias/<ID_METODOLOGIA_2>
+Content-Type: application/json
+
+{
+  "codigo": "MET-002",
+  "nombre": "Metodología duplicada",
+  "descripcion": "Intento de usar código ya existente"
+}
+
+### Eliminar metodología inexistente (404)
+DELETE {{api}}/metodologias/no-existe-id
+
+### Eliminar metodología existente (200)
+DELETE {{api}}/metodologias/<ID_METODOLOGIA>
+
+
+
+
+###  USUARIOS: PUT y DELETE 
+
+### Actualizar usuario existente (200)
+PUT {{api}}/usuarios/<ID_USUARIO>
+Content-Type: application/json
+
+{
+  "nombre": "Carlos",
+  "primerApellido": "Benítez",
+  "segundoApellido": "López",
+  "identificacion": "112144489567",
+  "correo": "carlosB@ucenfotec.ac.cr",
+  "telefono": "84455452",
+  "contrasena": "Password22",
+  "fechaNacimiento": "2005-05-10",
+  "edadCalculada": "21 años",
+  "sexo": "Masculino",
+  "imagenPerfil": "avatar_default.png"
+}
+
+### Actualizar usuario con datos inválidos (400)
+PUT {{api}}/usuarios/<ID_USUARIO>
+Content-Type: application/json
+
+{
+  "nombre": "Ca",
+  "primerApellido": "Benítez",
+  "segundoApellido": "López",
+  "identificacion": "abc",
+  "correo": "correo-no-valido",
+  "telefono": "123",
+  "contrasena": "123",
+  "fechaNacimiento": "2005-05-10",
+  "sexo": "Masculino"
+}
+
+### Actualizar usuario inexistente (404)
+PUT {{api}}/usuarios/no-existe-id
+Content-Type: application/json
+
+{
+  "nombre": "Carlos",
+  "primerApellido": "Benítez",
+  "segundoApellido": "López",
+  "identificacion": "999999999",
+  "correo": "noexiste@ucenfotec.ac.cr",
+  "telefono": "88887777",
+  "contrasena": "Password22",
+  "fechaNacimiento": "2005-05-10",
+  "sexo": "Masculino"
+}
+
+### Actualizar usuario con identificación o correo duplicado (409) — requiere otro usuario creado previamente con otro _id
+PUT {{api}}/usuarios/<ID_USUARIO_2>
+Content-Type: application/json
+
+{
+  "nombre": "Otro",
+  "primerApellido": "Usuario",
+  "segundoApellido": "Prueba",
+  "identificacion": "112144489567",
+  "correo": "carlosB@ucenfotec.ac.cr",
+  "telefono": "88886666",
+  "contrasena": "Password22",
+  "fechaNacimiento": "2000-01-01",
+  "sexo": "Masculino"
+}
+
+### Eliminar usuario inexistente (404)
+DELETE {{api}}/usuarios/no-existe-id
+
+### Eliminar usuario existente (200)
+DELETE {{api}}/usuarios/<ID_USUARIO>

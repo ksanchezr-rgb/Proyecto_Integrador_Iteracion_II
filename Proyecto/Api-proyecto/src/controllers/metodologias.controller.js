@@ -8,6 +8,14 @@ const OBLIGATORIOS = {
   descripcion: 'Falta la descripción'
 };
 
+function limpiar(datos = {}) {
+  return {
+    codigo: String(datos.codigo ?? '').trim().toUpperCase(),
+    nombre: String(datos.nombre ?? '').trim(),
+    descripcion: String(datos.descripcion ?? '').trim()
+  };
+}
+
 function validar(datos = {}) {
   const faltante = Object.keys(OBLIGATORIOS).find(
     (campo) => datos[campo] === undefined || datos[campo] === null || String(datos[campo]).trim() === ''
@@ -47,21 +55,19 @@ function crear(req, res) {
     return res.status(400).json({ mensaje: error });
   }
 
-  const codigo = String(req.body.codigo).trim().toUpperCase();
-  const nombre = String(req.body.nombre).trim();
-  const descripcion = String(req.body.descripcion).trim();
 
-  if (metodologias.some((item) => item.codigo === codigo)) {
+
+  const datos = limpiar(req.body);
+  if (metodologias.some((item) => item.codigo === datos.codigo)) {
     return res.status(409).json({
       mensaje: 'Ya existe una metodología con ese código'
     });
   }
 
+  
   const metodologia = {
-    _id: crypto.randomUUID(),
-    codigo,
-    nombre,
-    descripcion
+   _id: crypto.randomUUID(), 
+    ...datos
   };
 
   metodologias.push(metodologia);
@@ -71,4 +77,38 @@ function crear(req, res) {
   });
 }
 
-module.exports = { listar, obtener, crear };
+function actualizar(req, res) {
+  const metodologia = buscar(req.params.id);
+  if (!metodologia) {
+    return res.status(404).json({ mensaje: 'La metodología no existe' });
+  }
+  const error = validar(req.body);
+  if (error) {
+    return res.status(400).json({ mensaje: error });
+  }
+  const datos = limpiar(req.body);
+  const repetido = metodologias.some(
+    (item) => item.codigo === datos.codigo && item._id !== metodologia._id
+  );
+  if (repetido) {
+    return res.status(409).json({
+      mensaje: 'Ya existe una metodología con ese código'
+    });
+  }
+  Object.assign(metodologia, datos);
+  res.json({
+    mensaje: 'Metodología actualizada',
+    metodologia
+  });
+}
+
+function eliminar(req, res) {
+  const posicion = metodologias.findIndex((item) => item._id === req.params.id);
+  if (posicion === -1) {
+    return res.status(404).json({ mensaje: 'La metodología no existe' });
+  }
+  metodologias.splice(posicion, 1);
+  res.json({ mensaje: 'Metodología eliminada' });
+}
+
+module.exports = { listar, obtener, crear, actualizar, eliminar  };

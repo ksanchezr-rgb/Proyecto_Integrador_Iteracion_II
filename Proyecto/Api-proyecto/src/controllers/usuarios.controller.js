@@ -14,6 +14,22 @@ const OBLIGATORIOS = {
   contrasena: 'Falta la contraseña'
 };
 
+function limpiar(datos = {}) {
+  return {
+    nombre: String(datos.nombre ?? '').trim(),
+    primerApellido: String(datos.primerApellido ?? '').trim(),
+    segundoApellido: String(datos.segundoApellido ?? '').trim(),
+    identificacion: String(datos.identificacion ?? '').trim(),
+    correo: String(datos.correo ?? '').trim().toLowerCase(),
+    telefono: String(datos.telefono ?? '').trim(),
+    contrasena: String(datos.contrasena ?? '').trim(),
+    fechaNacimiento: String(datos.fechaNacimiento ?? '').trim(),
+    edadCalculada: String(datos.edadCalculada ?? '').trim(),
+    sexo: String(datos.sexo ?? '').trim(),
+    imagenPerfil: String(datos.imagenPerfil ?? 'avatar_default.png').trim() || 'avatar_default.png'
+  };
+}
+
 function validar(datos = {}) {
   const faltante = Object.keys(OBLIGATORIOS).find(
     (campo) => datos[campo] === undefined || datos[campo] === null || String(datos[campo]).trim() === ''
@@ -72,11 +88,10 @@ function crear(req, res) {
     return res.status(400).json({ mensaje: error });
   }
 
-  const identificacion = String(req.body.identificacion).trim();
-  const correo = String(req.body.correo).trim().toLowerCase();
+  const datos = limpiar(req.body);
 
   const duplicado = usuarios.some(
-    (u) => String(u.identificacion) === identificacion || String(u.correo).toLowerCase() === correo
+    (u) => String(u.identificacion) === datos.identificacion || String(u.correo).toLowerCase() === datos.correo
   );
   if (duplicado) {
     return res.status(409).json({
@@ -84,19 +99,9 @@ function crear(req, res) {
     });
   }
 
-  const usuario = {
+const usuario = {
     _id: crypto.randomUUID(),
-    nombre: String(req.body.nombre).trim(),
-    primerApellido: String(req.body.primerApellido).trim(),
-    segundoApellido: String(req.body.segundoApellido).trim(),
-    identificacion,
-    correo,
-    telefono: String(req.body.telefono).trim(),
-    contrasena: String(req.body.contrasena).trim(),
-    fechaNacimiento: String(req.body.fechaNacimiento).trim(),
-    edadCalculada: String(req.body.edadCalculada ?? '').trim(),
-    sexo: String(req.body.sexo).trim(),
-    imagenPerfil: String(req.body.imagenPerfil ?? 'avatar_default.png').trim() || 'avatar_default.png'
+    ...datos
   };
 
   usuarios.push(usuario);
@@ -106,4 +111,41 @@ function crear(req, res) {
   });
 }
 
-module.exports = { listar, obtener, crear };
+
+function actualizar(req, res) {
+  const usuario = buscar(req.params.id);
+  if (!usuario) {
+    return res.status(404).json({ mensaje: 'El usuario no existe' });
+  }
+  const error = validar(req.body);
+  if (error) {
+    return res.status(400).json({ mensaje: error });
+  }
+  const datos = limpiar(req.body);
+  const duplicado = usuarios.some(
+    (u) =>
+      u._id !== usuario._id &&
+      (String(u.identificacion) === datos.identificacion || String(u.correo).toLowerCase() === datos.correo)
+  );
+  if (duplicado) {
+    return res.status(409).json({
+      mensaje: 'Ya existe una cuenta registrada con esta identificación o correo'
+    });
+  }
+  Object.assign(usuario, datos);
+  res.json({
+    mensaje: 'Usuario actualizado',
+    usuario
+  });
+}
+
+function eliminar(req, res) {
+  const posicion = usuarios.findIndex((usuario) => usuario._id === req.params.id);
+  if (posicion === -1) {
+    return res.status(404).json({ mensaje: 'El usuario no existe' });
+  }
+  usuarios.splice(posicion, 1);
+  res.json({ mensaje: 'Usuario eliminado' });
+}
+
+module.exports = { listar, obtener, crear, actualizar, eliminar };

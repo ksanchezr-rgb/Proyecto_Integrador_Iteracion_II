@@ -8,6 +8,14 @@ const OBLIGATORIOS = {
   descripcion: 'Falta la descripción'
 };
 
+function limpiar(datos = {}) {
+  return {
+    codigo: String(datos.codigo ?? '').trim(),
+    nombre: String(datos.nombre ?? '').trim(),
+    descripcion: String(datos.descripcion ?? '').trim()
+  };
+}
+
 function validar(datos = {}) {
   const faltante = Object.keys(OBLIGATORIOS).find(
     (campo) => datos[campo] === undefined || datos[campo] === null || String(datos[campo]).trim() === ''
@@ -40,27 +48,24 @@ function obtener(req, res) {
   res.json(certificacion);
 }
 
+
 function crear(req, res) {
   const error = validar(req.body);
   if (error) {
     return res.status(400).json({ mensaje: error });
   }
 
-  const codigo = String(req.body.codigo).trim();
-  const nombre = String(req.body.nombre).trim();
-  const descripcion = String(req.body.descripcion).trim();
+ const datos = limpiar(req.body);
 
-  if (certificaciones.some((item) => String(item.codigo) === codigo)) {
+  if (certificaciones.some((item) => String(item.codigo) === datos.codigo)) {
     return res.status(409).json({
       mensaje: 'Ya existe una certificación con ese código'
     });
   }
 
   const certificacion = {
-    _id: crypto.randomUUID(),
-    codigo,
-    nombre,
-    descripcion
+ _id: crypto.randomUUID(),
+    ...datos
   };
 
   certificaciones.push(certificacion);
@@ -70,4 +75,38 @@ function crear(req, res) {
   });
 }
 
-module.exports = { listar, obtener, crear };
+function actualizar(req, res) {
+  const certificacion = buscar(req.params.id);
+  if (!certificacion) {
+    return res.status(404).json({ mensaje: 'La certificación no existe' });
+  }
+  const error = validar(req.body);
+  if (error) {
+    return res.status(400).json({ mensaje: error });
+  }
+  const datos = limpiar(req.body);
+  const repetido = certificaciones.some(
+    (item) => String(item.codigo) === datos.codigo && item._id !== certificacion._id
+  );
+  if (repetido) {
+    return res.status(409).json({
+      mensaje: 'Ya existe una certificación con ese código'
+    });
+  }
+  Object.assign(certificacion, datos);
+  res.json({
+    mensaje: 'Certificación actualizada',
+    certificacion
+  });
+}
+
+function eliminar(req, res) {
+  const posicion = certificaciones.findIndex((item) => item._id === req.params.id);
+  if (posicion === -1) {
+    return res.status(404).json({ mensaje: 'La certificación no existe' });
+  }
+  certificaciones.splice(posicion, 1);
+  res.json({ mensaje: 'Certificación eliminada' });
+}
+
+module.exports = { listar, obtener, crear, actualizar, eliminar };

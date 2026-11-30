@@ -8,7 +8,7 @@ const URL_API = 'http://localhost:4000/api';
 // datos: el objeto que se envía con POST o PUT
 async function pedirApi(metodo, ruta, datos) {
     // 1. Prepara las opciones de la petición.
-    const opciones = { method: metodo, headers: {} };
+    const opciones = { method: metodo, headers: {}, credentials: 'include' };
 
     if (datos !== undefined) {
         opciones.headers['Content-Type'] = 'application/json';
@@ -25,6 +25,11 @@ async function pedirApi(metodo, ruta, datos) {
 
     // 3. Convierte el cuerpo de la respuesta en un objeto.
     const contenido = await respuesta.json().catch(() => ({}));
+
+    if (respuesta.status === 401 && ruta !== '/sesion' && sessionStorage.getItem('sesion')) {
+        sessionStorage.removeItem('sesion');
+        window.location.replace('iniciar_session.html');
+    }
 
     // 4. Si la API respondió con un error, lo lanza.
     if (!respuesta.ok) {

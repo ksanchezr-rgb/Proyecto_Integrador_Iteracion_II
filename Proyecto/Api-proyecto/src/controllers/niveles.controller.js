@@ -8,7 +8,7 @@ const OBLIGATORIOS = {
   nivel: 'Falta el nivel de complejidad'
 };
 
-const COMPLEJIDADES = ['Básico', 'Intermedio', 'Avanzado', 'Certificación', 'Nivel variable'];
+const COMPLEJIDADES = ['Básico', 'Intermedio', 'Avanzado', 'Certificación'];
 
 function limpiar(datos = {}) {
   return {

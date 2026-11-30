@@ -17,7 +17,7 @@ const usuarios = [
     correo: 'director@ucenfotec.ac.cr',
     contrasena: crearHash('Director123'),
     rol: ROLES.DIRECTOR,
-    escuela: null
+    escuela: 'SOF'
   },
   {
     _id: crypto.randomUUID(),

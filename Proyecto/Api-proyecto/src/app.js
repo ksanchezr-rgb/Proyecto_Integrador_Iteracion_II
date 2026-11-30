@@ -6,6 +6,10 @@ const carrerasRoutes = require('./routes/carreras.routes');
 const metodologiasRoutes = require('./routes/metodologias.routes');
 const certificacionesRoutes = require('./routes/certificaciones.routes');
 const usuariosRoutes = require('./routes/usuarios.routes');
+const sesionRoutes = require('./routes/sesion.routes');
+const areaSfiaRoutes = require('./routes/area_sfia.routes');
+const tematicasRoutes = require('./routes/tematicas.routes');
+const nivelesRoutes = require('./routes/niveles.routes');
 const rutaNoEncontrada = require('./middlewares/rutaNoEncontrada');
 const manejarErrores = require('./middlewares/manejarErrores');
 
@@ -31,6 +35,10 @@ app.use('/api/carreras', carrerasRoutes);
 app.use('/api/metodologias', metodologiasRoutes);
 app.use('/api/certificaciones', certificacionesRoutes);
 app.use('/api/usuarios', usuariosRoutes);
+app.use('/api/sesion', sesionRoutes);
+app.use('/api/area_sfia', areaSfiaRoutes);
+app.use('/api/tematicas', tematicasRoutes);
+app.use('/api/niveles', nivelesRoutes);
 
 // 5. Manejo de errores.
 app.use(rutaNoEncontrada);

@@ -1,45 +1,37 @@
-if (sessionStorage.getItem('sesion')) {
-    window.location.replace('inicio_para_catalogos.html');
+function destino(rol) {
+    return rol === 'administrador' ? 'inicio_para_catalogos.html' : 'cursos.html';
 }
 
-var usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+var sesionActual = JSON.parse(sessionStorage.getItem('sesion') || 'null');
 
-if (usuarios.length === 0) {
-    usuarios.push({ nombre: 'Administrador', correo: 'admin@ucenfotec.ac.cr', contrasena: 'Admin123' });
-    localStorage.setItem('usuarios', JSON.stringify(usuarios));
+if (sesionActual && sesionActual.rol) {
+    window.location.replace(destino(sesionActual.rol));
 }
 
-function iniciarSesion(evento) {
+async function iniciarSesion(evento) {
     evento.preventDefault();
 
     var correo = document.getElementById('correo').value.trim().toLowerCase();
     var contrasena = document.getElementById('contrasena').value;
     var error = document.getElementById('error_formulario');
 
-    if (correo === '' && contrasena === '') {
-        error.textContent = 'El correo y la contraseña son obligatorios.';
-        return;
-    }
+    error.textContent = '';
 
-    if (correo === '') {
-        error.textContent = 'El correo es obligatorio.';
-        return;
-    }
+    try {
+        var resultado = await pedirApi('POST', '/sesion', { correo: correo, contrasena: contrasena });
+        var usuario = resultado.usuario;
 
-    if (contrasena === '') {
-        error.textContent = 'La contraseña es obligatoria.';
-        return;
-    }
+        sessionStorage.setItem('sesion', JSON.stringify({
+            correo: usuario.correo,
+            nombre: usuario.nombre,
+            rol: usuario.rol,
+            escuela: usuario.escuela
+        }));
 
-    for (var i = 0; i < usuarios.length; i++) {
-        if (String(usuarios[i].correo).toLowerCase() === correo && usuarios[i].contrasena === contrasena) {
-            sessionStorage.setItem('sesion', JSON.stringify({ correo: usuarios[i].correo, nombre: usuarios[i].nombre || '' }));
-            window.location.replace('inicio_para_catalogos.html');
-            return;
-        }
+        window.location.replace(destino(usuario.rol));
+    } catch (fallo) {
+        error.textContent = fallo.message;
     }
-
-    error.textContent = 'Correo o contraseña incorrectos.';
 }
 
 document.getElementById('formulario').addEventListener('submit', iniciarSesion);

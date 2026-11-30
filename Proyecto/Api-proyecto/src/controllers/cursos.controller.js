@@ -1,0 +1,157 @@
+// cursos.controller.js: recibe las peticiones de cursos.
+
+const crypto = require('crypto');
+const cursos = require('../data/cursos');
+
+// Mensajes para los campos obligatorios.
+const OBLIGATORIOS = {
+  codigo: 'Falta el código',
+  escuela: 'Falta la escuela',
+  nombre: 'Falta el nombre',
+  estado: 'Falta el estado'
+};
+
+// Campos obligatorios cuando el curso no es un borrador.
+const OBLIGATORIOS_COMPLETOS = {
+  modalidad: 'Falta la modalidad',
+  nivel: 'Falta el nivel',
+  creditos: 'Faltan los créditos',
+  horas: 'Faltan las horas',
+  moneda: 'Falta la moneda',
+  tematica: 'Falta la temática'
+};
+
+// Revisa los datos recibidos antes de registrar un curso.
+function validar(datos) {
+
+  const faltante = Object.keys(OBLIGATORIOS).find(
+    (campo) => datos[campo] === undefined ||
+               datos[campo] === null ||
+               datos[campo] === ''
+  );
+
+  if (faltante) {
+    return OBLIGATORIOS[faltante];
+  }
+
+  // Valida el código si no se solicita su generación.
+  if (!datos.generarCodigo && !datos.codigo) {
+    return 'Falta el código';
+  }
+
+  // Valida los campos adicionales si no es un borrador.
+  if (datos.estado !== 'Borrador') {
+    const faltante = Object.keys(OBLIGATORIOS_COMPLETOS).find(
+      (campo) => datos[campo] === undefined ||
+                 datos[campo] === null ||
+                 datos[campo] === ''
+    );
+
+    if (faltante) {
+      return OBLIGATORIOS_COMPLETOS[faltante];
+    }
+  }
+
+  // Valida los créditos.
+  if (datos.creditos !== '' && datos.creditos != null) {
+    const creditos = Number(datos.creditos);
+
+    if (!Number.isInteger(creditos) || creditos < 1 || creditos > 30) {
+      return 'Créditos no válidos';
+    }
+  }
+
+  // Valida las horas.
+  if (datos.horas !== '' && datos.horas != null) {
+    const horas = Number(datos.horas);
+
+    if (!Number.isInteger(horas) || horas < 1 || horas > 1000) {
+      return 'Horas no válidas';
+    }
+  }
+
+  return null;
+}
+
+// POST /api/cursos
+function crear(req, res) {
+  const error = validar(req.body);
+
+  if (error) {
+    return res.status(400).json({ mensaje: error });
+  }
+
+  const {
+    escuela,
+    carrera,
+    codigo,
+    generarCodigo,
+    nombre,
+    estado,
+    nombrePowerCampus,
+    descripcionCorta,
+    metaDescripcion,
+    modalidad,
+    nivel,
+    creditos,
+    horas,
+    requisitos,
+    moneda,
+    certificacion,
+    tematica,
+    areaSfia,
+    metodologias,
+    metadatos,
+    competencias,
+    capacidades,
+    perfiles
+  } = req.body;
+
+  // Comprueba que no exista otro curso con el mismo código.
+  if (!generarCodigo && cursos.some(
+    (curso) => curso.codigo === codigo
+  )) {
+    return res.status(409).json({
+      mensaje: 'Ya existe un curso con ese código'
+    });
+  }
+
+  // Crea el nuevo curso.
+  const curso = {
+    _id: crypto.randomUUID(),
+    escuela,
+    carrera,
+    codigo: generarCodigo ? '' : codigo,
+    generarCodigo,
+    nombre,
+    estado,
+    nombrePowerCampus,
+    descripcionCorta,
+    metaDescripcion,
+    modalidad,
+    nivel,
+    creditos: creditos === '' || creditos == null ? '' : Number(creditos),
+    horas: horas === '' || horas == null ? '' : Number(horas),
+    requisitos,
+    moneda,
+    certificacion,
+    tematica,
+    areaSfia,
+    metodologias,
+    metadatos,
+    competencias,
+    capacidades,
+    perfiles
+  };
+
+  // Guarda el curso temporalmente.
+  cursos.push(curso);
+
+  // Responde que el registro fue exitoso.
+  res.status(201).json({
+    mensaje: 'Curso registrado',
+    curso
+  });
+}
+
+module.exports = { crear };

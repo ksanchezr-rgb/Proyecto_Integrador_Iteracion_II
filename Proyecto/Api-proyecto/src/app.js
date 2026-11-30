@@ -13,6 +13,10 @@ const nivelesRoutes = require('./routes/niveles.routes');
 const rutaNoEncontrada = require('./middlewares/rutaNoEncontrada');
 const manejarErrores = require('./middlewares/manejarErrores');
 const escuelasRoutes = require('./routes/escuelas.routes');
+const cursosRoutes = require('./routes/cursos.routes');
+const sfiaRoutes = require('./routes/area_sfia.routes');
+const tematicaRoutes = require('/routes/tematicas.routes');
+const nivelesRoutes = require('/routes/niveles.routes');
 
 const app = express();
 
@@ -39,6 +43,9 @@ app.use('/api/certificaciones', certificacionesRoutes);
 app.use('/api/usuarios', usuariosRoutes);
 app.use('/api/sesion', sesionRoutes);
 app.use('/api/area_sfia', areaSfiaRoutes);
+app.use('/api/escuelas', escuelasRoutes);
+app.use('/api/cursos', cursosRoutes);
+app.use('/api/area-sfia', sfiaRoutes);
 app.use('/api/tematicas', tematicasRoutes);
 app.use('/api/niveles', nivelesRoutes);
 
@@ -52,4 +59,3 @@ const puerto = process.env.PORT || 4000;
 app.listen(puerto, () => {
     console.log(`API en http://localhost:${puerto}`);
 });
-

@@ -3,6 +3,9 @@ require('dotenv').config({ quiet: true });
 const express = require('express');
 const cors = require('cors');
 const carrerasRoutes = require('./routes/carreras.routes');
+const metodologiasRoutes = require('./routes/metodologias.routes');
+const certificacionesRoutes = require('./routes/certificaciones.routes');
+const usuariosRoutes = require('./routes/usuarios.routes');
 const rutaNoEncontrada = require('./middlewares/rutaNoEncontrada');
 const manejarErrores = require('./middlewares/manejarErrores');
 
@@ -25,6 +28,9 @@ app.get('/api', (req, res) => {
 });
 // Rutas para registrar carreras.
 app.use('/api/carreras', carrerasRoutes);
+app.use('/api/metodologias', metodologiasRoutes);
+app.use('/api/certificaciones', certificacionesRoutes);
+app.use('/api/usuarios', usuariosRoutes);
 
 // 5. Manejo de errores.
 app.use(rutaNoEncontrada);

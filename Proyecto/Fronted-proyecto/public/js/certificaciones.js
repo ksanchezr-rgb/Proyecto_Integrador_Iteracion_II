@@ -66,7 +66,7 @@ function listar() {
             ? 'No hay certificaciones para mostrar.'
             : 'No se encontraron certificaciones con esa búsqueda.';
 
-        html = '<tr><td class="vacio" colspan="3">' +
+        html = '<tr><td class="vacio" colspan="4">' +
             mensaje +
         '</td></tr>';
     }

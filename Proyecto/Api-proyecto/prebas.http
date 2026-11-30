@@ -38,3 +38,42 @@ GET {{api}}/no-existe
 ### PRUEBA 3: Enviar un JSON incorrecto
 POST {{api}}
 Content-Type: application/json
+
+### Registrar metodología
+POST http://localhost:4000/api/metodologias
+Content-Type: application/json
+
+{
+  "codigo": "MET-002",
+  "nombre": "Aprendizaje Basado en Proyectos",
+  "descripcion": "Metodología práctica centrada en proyectos reales"
+}
+
+### Registrar certificación
+POST http://localhost:4000/api/certificaciones
+Content-Type: application/json
+
+{
+  "codigo": "6002",
+  "nombre": "AWS Certified Solutions Architect",
+  "descripcion": "Certificación en arquitectura en la nube"
+}
+
+### Registrar usuario
+POST http://localhost:4000/api/usuarios
+Content-Type: application/json
+
+{
+  "nombre": "carlos",
+  "primerApellido": "Benítez",
+  "segundoApellido": "López",
+  "identificacion": "112144489567",
+  "correo": "carlosB@ucenfotec.ac.cr",
+  "telefono": "84455451",
+  "contrasena": "Password22",
+  "fechaNacimiento": "2005-05-10",
+  "edadCalculada": "26 años",
+  "sexo": "Masculino",
+  "imagenPerfil": "avatar_default.png"
+}
+

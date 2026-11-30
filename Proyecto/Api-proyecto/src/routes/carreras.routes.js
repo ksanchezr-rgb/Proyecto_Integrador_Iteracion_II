@@ -5,7 +5,8 @@ const controlador = require('../controllers/carreras.controller');
 
 const router = express.Router();
 
-// Ruta para registrar una carrera.
+router.get('/', controlador.listar);
+router.get('/:id', controlador.obtener);
 router.post('/', controlador.crear);
 
 module.exports = router;

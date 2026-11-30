@@ -25,6 +25,29 @@ function validar(datos) {
   return null;
 }
 
+// Busca una escuela por su id.
+function buscar(id) {
+    return escuelas.find((escuela) => escuela._id === id);
+}
+
+// GET /api/escuelas
+function listar(req, res) {
+    res.json(escuelas);
+}
+
+// GET /api/escuelas/:id
+function obtener(req, res) {
+    const escuela = buscar(req.params.id);
+
+    if (!escuela) {
+        return res.status(404).json({
+            mensaje: 'La escuela no existe'
+        });
+    }
+
+    res.json(escuela);
+}
+
 // POST /api/escuelas
 function crear(req, res) {
   const error = validar(req.body);
@@ -60,4 +83,4 @@ function crear(req, res) {
   });
 }
 
-module.exports = { crear };
+module.exports = { listar, obtener, crear };

@@ -25,6 +25,35 @@ function validar(datos) {
   return null;
 }
 
+// Busca una carrera por su id.
+function buscar(id) {
+    return carreras.find((carrera) => carrera._id === id);
+}
+
+// GET /api/carreras
+function listar(req, res) {
+    const { escuela } = req.query;
+
+    const resultado = escuela
+        ? carreras.filter((carrera) => carrera.escuela === escuela)
+        : carreras;
+
+    res.json(resultado);
+}
+
+// GET /api/carreras/:id
+function obtener(req, res) {
+    const carrera = buscar(req.params.id);
+
+    if (!carrera) {
+        return res.status(404).json({
+            mensaje: 'La carrera no existe'
+        });
+    }
+
+    res.json(carrera);
+}
+
  // POST /api/carreras
 function crear(req, res) {
   const error = validar(req.body);
@@ -59,4 +88,4 @@ function crear(req, res) {
     carrera
   });
 }
-module.exports = { crear };
+module.exports = { listar, obtener, crear };

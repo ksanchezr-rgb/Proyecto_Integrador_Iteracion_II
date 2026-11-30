@@ -73,6 +73,35 @@ function validar(datos) {
   return null;
 }
 
+// Busca un curso por su id.
+function buscar(id) {
+    return cursos.find((curso) => curso._id === id);
+}
+
+// GET /api/cursos
+function listar(req, res) {
+    const { estado } = req.query;
+
+    const resultado = estado
+        ? cursos.filter((curso) => curso.estado === estado)
+        : cursos;
+
+    res.json(resultado);
+}
+
+// GET /api/cursos/:id
+function obtener(req, res) {
+    const curso = buscar(req.params.id);
+
+    if (!curso) {
+        return res.status(404).json({
+            mensaje: 'El curso no existe'
+        });
+    }
+
+    res.json(curso);
+}
+
 // POST /api/cursos
 function crear(req, res) {
   const error = validar(req.body);
@@ -154,4 +183,4 @@ function crear(req, res) {
   });
 }
 
-module.exports = { crear };
+module.exports = { listar, obtener, crear };

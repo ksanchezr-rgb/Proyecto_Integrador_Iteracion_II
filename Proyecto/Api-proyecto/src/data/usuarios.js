@@ -1,5 +1,7 @@
 // usuarios.js: almacena temporalmente los usuarios registrados.
-
+const crypto = require('crypto');
+const { crearHash } = require('../utils/contrasenas');
+const { ROLES } = require('../utils/roles');
 const usuarios = [
   {
     _id: crypto.randomUUID(),

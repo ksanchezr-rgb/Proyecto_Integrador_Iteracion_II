@@ -1,281 +1,1380 @@
-
 @api = http://localhost:4000/api
+@sfia = {{api}}/area-sfia
 
-### Prueba 1: Consultar escuelas
-GET {{api}}/escuelas
-
-### Prueba 2: Registrar una escuela
-POST {{api}}/escuelas
-Content-Type: application/json
-
-{
-  "nombre": "Escuela de Ingeniería"
-}
-
-### Prueba 3: Registrar una escuela sin nombre
-POST {{api}}/escuelas
-Content-Type: application/json
-
-{
-  "nombre": ""
-}
-
-### Prueba 4: Registrar una escuela duplicada
-POST {{api}}/escuelas
-Content-Type: application/json
-
-{
-  "nombre": "Escuela de Ingeniería"
-}
-
-
-### PRUEBA 1: Verificar que la API funciona
+### API funcionando — 200
 GET {{api}}
 
-### PRUEBA 2: Verificar una ruta inexistente
+### Ruta inexistente — 404
 GET {{api}}/no-existe
 
-### PRUEBA 3: Enviar un JSON incorrecto
-POST {{api}}
+### JSON incorrecto — 400
+POST {{api}}/escuelas
 Content-Type: application/json
 
-### Registrar metodología
-POST http://localhost:4000/api/metodologias
-Content-Type: application/json
+{"codigo":
 
-{
-  "codigo": "MET-003",
-  "nombre": "Aprendizaje en Proyectos",
-  "descripcion": "Metodología práctica centrada en proyectos reales"
-}
+### Catálogo fijo: monedas — 200 (pendiente si no existe la ruta)
+GET {{api}}/monedas
 
-### Registrar certificación
-POST http://localhost:4000/api/certificaciones
-Content-Type: application/json
+### Catálogo fijo: modalidades — 200 (pendiente si no existe la ruta)
+GET {{api}}/modalidades
 
-{
-  "codigo": "6003",
-  "nombre": "AWS Certified Solutions Architect",
-  "descripcion": "Certificación en arquitectura en la nube"
-}
+### Catálogo fijo: estados-curso — 200 (pendiente si no existe la ruta)
+GET {{api}}/estados-curso
 
-### Registrar usuario
-POST http://localhost:4000/api/usuarios
+
+# ==================== ESCUELAS ====================
+
+### Registrar — 201
+# @name crear_escuela
+POST {{api}}/escuelas
 Content-Type: application/json
 
 {
-  "nombre": "carla",
-  "primerApellido": "López",
-  "segundoApellido": "López",
-  "identificacion": "118450121",
-  "correo": "carlaB@ucenfotec.ac.cr",
-  "telefono": "84455251",
-  "contrasena": "Password23",
-  "fechaNacimiento": "2005-05-10",
-  "edadCalculada": "26 años",
-  "sexo": "Femenino",
-  "imagenPerfil": "avatar_default.png"
+    "codigo": "ESC-901",
+    "nombre": "Escuela de prueba",
+    "director": "Ana Mora"
 }
 
-### Listar metodologías
+### Registrar sin nombre — 400
+POST {{api}}/escuelas
+Content-Type: application/json
+
+{
+    "codigo": "ESC-901",
+    "nombre": "",
+    "director": "Ana Mora"
+}
+
+### Registrar duplicado — 409
+POST {{api}}/escuelas
+Content-Type: application/json
+
+{
+    "codigo": "ESC-901",
+    "nombre": "Escuela de prueba",
+    "director": "Ana Mora"
+}
+
+### Listar — 200
+GET {{api}}/escuelas
+
+### Obtener por ID — 200
+GET {{api}}/escuelas/{{crear_escuela.response.body.$.escuela._id}}
+
+### Obtener inexistente — 404
+GET {{api}}/escuelas/999
+
+### Actualizar conservando código o identidad — 200
+PUT {{api}}/escuelas/{{crear_escuela.response.body.$.escuela._id}}
+Content-Type: application/json
+
+{
+    "codigo": "ESC-901",
+    "nombre": "Escuela de prueba actualizado",
+    "director": "Ana Mora"
+}
+
+### Actualizar sin nombre — 400
+PUT {{api}}/escuelas/{{crear_escuela.response.body.$.escuela._id}}
+Content-Type: application/json
+
+{
+    "codigo": "ESC-901",
+    "nombre": "",
+    "director": "Ana Mora"
+}
+
+### Actualizar inexistente — 404
+PUT {{api}}/escuelas/999
+Content-Type: application/json
+
+{
+    "codigo": "ESC-901",
+    "nombre": "Escuela de prueba actualizado",
+    "director": "Ana Mora"
+}
+
+### Comprobar actualización — 200
+GET {{api}}/escuelas/{{crear_escuela.response.body.$.escuela._id}}
+
+### Registrar segundo elemento para probar conflicto — 201
+# @name crear_otro_escuela
+POST {{api}}/escuelas
+Content-Type: application/json
+
+{
+    "codigo": "ESC-902",
+    "nombre": "Escuela de prueba alternativo",
+    "director": "Ana Mora"
+}
+
+### Actualizar usando código o identidad de otro — 409
+PUT {{api}}/escuelas/{{crear_escuela.response.body.$.escuela._id}}
+Content-Type: application/json
+
+{
+    "codigo": "ESC-902",
+    "nombre": "Escuela de prueba alternativo",
+    "director": "Ana Mora"
+}
+
+
+# ==================== CARRERAS ====================
+
+### Registrar — 201
+# @name crear_carrera
+POST {{api}}/carreras
+Content-Type: application/json
+
+{
+    "codigo": "CAR-901",
+    "nombre": "Ingeniería de Software",
+    "escuela": "ESC-901"
+}
+
+### Registrar sin nombre — 400
+POST {{api}}/carreras
+Content-Type: application/json
+
+{
+    "codigo": "CAR-901",
+    "nombre": "",
+    "escuela": "ESC-901"
+}
+
+### Registrar duplicado — 409
+POST {{api}}/carreras
+Content-Type: application/json
+
+{
+    "codigo": "CAR-901",
+    "nombre": "Ingeniería de Software",
+    "escuela": "ESC-901"
+}
+
+### Listar — 200
+GET {{api}}/carreras
+
+### Filtrar — 200
+GET {{api}}/carreras?escuela=ESC-901
+
+### Obtener por ID — 200
+GET {{api}}/carreras/{{crear_carrera.response.body.$.carrera._id}}
+
+### Obtener inexistente — 404
+GET {{api}}/carreras/999
+
+### Actualizar conservando código o identidad — 200
+PUT {{api}}/carreras/{{crear_carrera.response.body.$.carrera._id}}
+Content-Type: application/json
+
+{
+    "codigo": "CAR-901",
+    "nombre": "Ingeniería de Software actualizado",
+    "escuela": "ESC-901"
+}
+
+### Actualizar sin nombre — 400
+PUT {{api}}/carreras/{{crear_carrera.response.body.$.carrera._id}}
+Content-Type: application/json
+
+{
+    "codigo": "CAR-901",
+    "nombre": "",
+    "escuela": "ESC-901"
+}
+
+### Actualizar inexistente — 404
+PUT {{api}}/carreras/999
+Content-Type: application/json
+
+{
+    "codigo": "CAR-901",
+    "nombre": "Ingeniería de Software actualizado",
+    "escuela": "ESC-901"
+}
+
+### Comprobar actualización — 200
+GET {{api}}/carreras/{{crear_carrera.response.body.$.carrera._id}}
+
+### Registrar segundo elemento para probar conflicto — 201
+# @name crear_otro_carrera
+POST {{api}}/carreras
+Content-Type: application/json
+
+{
+    "codigo": "CAR-902",
+    "nombre": "Ingeniería de Software alternativo",
+    "escuela": "ESC-901"
+}
+
+### Actualizar usando código o identidad de otro — 409
+PUT {{api}}/carreras/{{crear_carrera.response.body.$.carrera._id}}
+Content-Type: application/json
+
+{
+    "codigo": "CAR-902",
+    "nombre": "Ingeniería de Software alternativo",
+    "escuela": "ESC-901"
+}
+
+
+# ==================== METODOLOGIAS ====================
+
+### Registrar — 201
+# @name crear_metodologia
+POST {{api}}/metodologias
+Content-Type: application/json
+
+{
+    "codigo": "MET-901",
+    "nombre": "Aprendizaje práctico",
+    "descripcion": "Metodología de prueba"
+}
+
+### Registrar sin nombre — 400
+POST {{api}}/metodologias
+Content-Type: application/json
+
+{
+    "codigo": "MET-901",
+    "nombre": "",
+    "descripcion": "Metodología de prueba"
+}
+
+### Registrar duplicado — 409
+POST {{api}}/metodologias
+Content-Type: application/json
+
+{
+    "codigo": "MET-901",
+    "nombre": "Aprendizaje práctico",
+    "descripcion": "Metodología de prueba"
+}
+
+### Listar — 200
 GET {{api}}/metodologias
 
-### Obtener metodología inexistente (404)
+### Obtener por ID — 200
+GET {{api}}/metodologias/{{crear_metodologia.response.body.$.metodologia._id}}
+
+### Obtener inexistente — 404
 GET {{api}}/metodologias/999
 
-### Listar certificaciones
+# PUT y DELETE no estaban implementados en el ZIP original.
+
+### Actualizar conservando código o identidad — 200
+PUT {{api}}/metodologias/{{crear_metodologia.response.body.$.metodologia._id}}
+Content-Type: application/json
+
+{
+    "codigo": "MET-901",
+    "nombre": "Aprendizaje práctico actualizado",
+    "descripcion": "Metodología de prueba"
+}
+
+### Actualizar sin nombre — 400
+PUT {{api}}/metodologias/{{crear_metodologia.response.body.$.metodologia._id}}
+Content-Type: application/json
+
+{
+    "codigo": "MET-901",
+    "nombre": "",
+    "descripcion": "Metodología de prueba"
+}
+
+### Actualizar inexistente — 404
+PUT {{api}}/metodologias/999
+Content-Type: application/json
+
+{
+    "codigo": "MET-901",
+    "nombre": "Aprendizaje práctico actualizado",
+    "descripcion": "Metodología de prueba"
+}
+
+### Comprobar actualización — 200
+GET {{api}}/metodologias/{{crear_metodologia.response.body.$.metodologia._id}}
+
+### Registrar segundo elemento para probar conflicto — 201
+# @name crear_otro_metodologia
+POST {{api}}/metodologias
+Content-Type: application/json
+
+{
+    "codigo": "MET-902",
+    "nombre": "Aprendizaje práctico alternativo",
+    "descripcion": "Metodología de prueba"
+}
+
+### Actualizar usando código o identidad de otro — 409
+PUT {{api}}/metodologias/{{crear_metodologia.response.body.$.metodologia._id}}
+Content-Type: application/json
+
+{
+    "codigo": "MET-902",
+    "nombre": "Aprendizaje práctico alternativo",
+    "descripcion": "Metodología de prueba"
+}
+
+
+# ==================== CERTIFICACIONES ====================
+
+### Registrar — 201
+# @name crear_certificacion
+POST {{api}}/certificaciones
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "Certificación de prueba",
+    "descripcion": "Certificación de prueba"
+}
+
+### Registrar sin nombre — 400
+POST {{api}}/certificaciones
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "",
+    "descripcion": "Certificación de prueba"
+}
+
+### Registrar duplicado — 409
+POST {{api}}/certificaciones
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "Certificación de prueba",
+    "descripcion": "Certificación de prueba"
+}
+
+### Código no numérico — 400
+POST {{api}}/certificaciones
+Content-Type: application/json
+
+{
+    "codigo": "ABC",
+    "nombre": "Certificación de prueba",
+    "descripcion": "Certificación de prueba"
+}
+
+### Listar — 200
 GET {{api}}/certificaciones
 
-### Obtener certificación inexistente (404)
+### Obtener por ID — 200
+GET {{api}}/certificaciones/{{crear_certificacion.response.body.$.certificacion._id}}
+
+### Obtener inexistente — 404
 GET {{api}}/certificaciones/999
 
-### Listar usuarios
+# PUT y DELETE no estaban implementados en el ZIP original.
+
+### Actualizar conservando código o identidad — 200
+PUT {{api}}/certificaciones/{{crear_certificacion.response.body.$.certificacion._id}}
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "Certificación de prueba actualizado",
+    "descripcion": "Certificación de prueba"
+}
+
+### Actualizar sin nombre — 400
+PUT {{api}}/certificaciones/{{crear_certificacion.response.body.$.certificacion._id}}
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "",
+    "descripcion": "Certificación de prueba"
+}
+
+### Actualizar inexistente — 404
+PUT {{api}}/certificaciones/999
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "Certificación de prueba actualizado",
+    "descripcion": "Certificación de prueba"
+}
+
+### Comprobar actualización — 200
+GET {{api}}/certificaciones/{{crear_certificacion.response.body.$.certificacion._id}}
+
+### Registrar segundo elemento para probar conflicto — 201
+# @name crear_otro_certificacion
+POST {{api}}/certificaciones
+Content-Type: application/json
+
+{
+    "codigo": "9902",
+    "nombre": "Certificación de prueba alternativo",
+    "descripcion": "Certificación de prueba"
+}
+
+### Actualizar usando código o identidad de otro — 409
+PUT {{api}}/certificaciones/{{crear_certificacion.response.body.$.certificacion._id}}
+Content-Type: application/json
+
+{
+    "codigo": "9902",
+    "nombre": "Certificación de prueba alternativo",
+    "descripcion": "Certificación de prueba"
+}
+
+
+# ==================== AREA-SFIA ====================
+
+### Registrar — 201
+# @name crear_area
+POST {{sfia}}
+Content-Type: application/json
+
+{
+    "codigo": "SFIA-901",
+    "nombre": "Desarrollo de software",
+    "descripcion": "Área de prueba"
+}
+
+### Registrar sin nombre — 400
+POST {{sfia}}
+Content-Type: application/json
+
+{
+    "codigo": "SFIA-901",
+    "nombre": "",
+    "descripcion": "Área de prueba"
+}
+
+### Registrar duplicado — 409
+POST {{sfia}}
+Content-Type: application/json
+
+{
+    "codigo": "SFIA-901",
+    "nombre": "Desarrollo de software",
+    "descripcion": "Área de prueba"
+}
+
+### Listar — 200
+GET {{sfia}}
+
+### Obtener por ID — 200
+GET {{sfia}}/{{crear_area.response.body.$.area._id}}
+
+### Obtener inexistente — 404
+GET {{sfia}}/999
+
+### Actualizar conservando código o identidad — 200
+PUT {{sfia}}/{{crear_area.response.body.$.area._id}}
+Content-Type: application/json
+
+{
+    "codigo": "SFIA-901",
+    "nombre": "Desarrollo de software actualizado",
+    "descripcion": "Área de prueba"
+}
+
+### Actualizar sin nombre — 400
+PUT {{sfia}}/{{crear_area.response.body.$.area._id}}
+Content-Type: application/json
+
+{
+    "codigo": "SFIA-901",
+    "nombre": "",
+    "descripcion": "Área de prueba"
+}
+
+### Actualizar inexistente — 404
+PUT {{sfia}}/999
+Content-Type: application/json
+
+{
+    "codigo": "SFIA-901",
+    "nombre": "Desarrollo de software actualizado",
+    "descripcion": "Área de prueba"
+}
+
+### Comprobar actualización — 200
+GET {{sfia}}/{{crear_area.response.body.$.area._id}}
+
+### Registrar segundo elemento para probar conflicto — 201
+# @name crear_otro_area
+POST {{sfia}}
+Content-Type: application/json
+
+{
+    "codigo": "SFIA-902",
+    "nombre": "Desarrollo de software alternativo",
+    "descripcion": "Área de prueba"
+}
+
+### Actualizar usando código o identidad de otro — 409
+PUT {{sfia}}/{{crear_area.response.body.$.area._id}}
+Content-Type: application/json
+
+{
+    "codigo": "SFIA-902",
+    "nombre": "Desarrollo de software alternativo",
+    "descripcion": "Área de prueba"
+}
+
+
+# ==================== TEMATICAS ====================
+
+### Registrar — 201
+# @name crear_tematica
+POST {{api}}/tematicas
+Content-Type: application/json
+
+{
+    "codigo": "TEM-901",
+    "nombre": "Programación",
+    "descripcion": "Temática de prueba"
+}
+
+### Registrar sin nombre — 400
+POST {{api}}/tematicas
+Content-Type: application/json
+
+{
+    "codigo": "TEM-901",
+    "nombre": "",
+    "descripcion": "Temática de prueba"
+}
+
+### Registrar duplicado — 409
+POST {{api}}/tematicas
+Content-Type: application/json
+
+{
+    "codigo": "TEM-901",
+    "nombre": "Programación",
+    "descripcion": "Temática de prueba"
+}
+
+### Listar — 200
+GET {{api}}/tematicas
+
+### Obtener por ID — 200
+GET {{api}}/tematicas/{{crear_tematica.response.body.$.tematica._id}}
+
+### Obtener inexistente — 404
+GET {{api}}/tematicas/999
+
+### Actualizar conservando código o identidad — 200
+PUT {{api}}/tematicas/{{crear_tematica.response.body.$.tematica._id}}
+Content-Type: application/json
+
+{
+    "codigo": "TEM-901",
+    "nombre": "Programación actualizado",
+    "descripcion": "Temática de prueba"
+}
+
+### Actualizar sin nombre — 400
+PUT {{api}}/tematicas/{{crear_tematica.response.body.$.tematica._id}}
+Content-Type: application/json
+
+{
+    "codigo": "TEM-901",
+    "nombre": "",
+    "descripcion": "Temática de prueba"
+}
+
+### Actualizar inexistente — 404
+PUT {{api}}/tematicas/999
+Content-Type: application/json
+
+{
+    "codigo": "TEM-901",
+    "nombre": "Programación actualizado",
+    "descripcion": "Temática de prueba"
+}
+
+### Comprobar actualización — 200
+GET {{api}}/tematicas/{{crear_tematica.response.body.$.tematica._id}}
+
+### Registrar segundo elemento para probar conflicto — 201
+# @name crear_otro_tematica
+POST {{api}}/tematicas
+Content-Type: application/json
+
+{
+    "codigo": "TEM-902",
+    "nombre": "Programación alternativo",
+    "descripcion": "Temática de prueba"
+}
+
+### Actualizar usando código o identidad de otro — 409
+PUT {{api}}/tematicas/{{crear_tematica.response.body.$.tematica._id}}
+Content-Type: application/json
+
+{
+    "codigo": "TEM-902",
+    "nombre": "Programación alternativo",
+    "descripcion": "Temática de prueba"
+}
+
+
+# ==================== NIVELES ====================
+
+### Registrar — 201
+# @name crear_nivel
+POST {{api}}/niveles
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "Nivel de prueba",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+### Registrar sin nombre — 400
+POST {{api}}/niveles
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+### Registrar duplicado — 409
+POST {{api}}/niveles
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "Nivel de prueba",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+### Código no numérico — 400
+POST {{api}}/niveles
+Content-Type: application/json
+
+{
+    "codigo": "ABC",
+    "nombre": "Nivel de prueba",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+### Complejidad inválida — 400
+POST {{api}}/niveles
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "Nivel de prueba",
+    "descripcion": "Nivel de prueba",
+    "nivel": "No válido"
+}
+
+### Listar — 200
+GET {{api}}/niveles
+
+### Obtener por ID — 200
+GET {{api}}/niveles/{{crear_nivel.response.body.$.nivel._id}}
+
+### Obtener inexistente — 404
+GET {{api}}/niveles/999
+
+### Actualizar conservando código o identidad — 200
+PUT {{api}}/niveles/{{crear_nivel.response.body.$.nivel._id}}
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "Nivel de prueba actualizado",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+### Actualizar sin nombre — 400
+PUT {{api}}/niveles/{{crear_nivel.response.body.$.nivel._id}}
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+### Actualizar inexistente — 404
+PUT {{api}}/niveles/999
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "Nivel de prueba actualizado",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+### Comprobar actualización — 200
+GET {{api}}/niveles/{{crear_nivel.response.body.$.nivel._id}}
+
+### Registrar segundo elemento para probar conflicto — 201
+# @name crear_otro_nivel
+POST {{api}}/niveles
+Content-Type: application/json
+
+{
+    "codigo": "9902",
+    "nombre": "Nivel de prueba alternativo",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+### Actualizar usando código o identidad de otro — 409
+PUT {{api}}/niveles/{{crear_nivel.response.body.$.nivel._id}}
+Content-Type: application/json
+
+{
+    "codigo": "9902",
+    "nombre": "Nivel de prueba alternativo",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+
+# ==================== USUARIOS ====================
+
+### Registrar — 201
+# @name crear_usuario
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+    "nombre": "Persona",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Ejemplo",
+    "identificacion": "999000901",
+    "correo": "crud901@example.com",
+    "telefono": "80000001",
+    "contrasena": "Prueba901A",
+    "fechaNacimiento": "2000-01-01",
+    "edadCalculada": "26",
+    "sexo": "Femenino",
+    "imagenPerfil": "avatar_default.png"
+}
+
+### Registrar sin nombre — 400
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+    "nombre": "",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Ejemplo",
+    "identificacion": "999000901",
+    "correo": "crud901@example.com",
+    "telefono": "80000001",
+    "contrasena": "Prueba901A",
+    "fechaNacimiento": "2000-01-01",
+    "edadCalculada": "26",
+    "sexo": "Femenino",
+    "imagenPerfil": "avatar_default.png"
+}
+
+### Registrar duplicado — 409
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+    "nombre": "Persona",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Ejemplo",
+    "identificacion": "999000901",
+    "correo": "crud901@example.com",
+    "telefono": "80000001",
+    "contrasena": "Prueba901A",
+    "fechaNacimiento": "2000-01-01",
+    "edadCalculada": "26",
+    "sexo": "Femenino",
+    "imagenPerfil": "avatar_default.png"
+}
+
+### Correo inválido — 400
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+    "nombre": "Persona",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Ejemplo",
+    "identificacion": "999000901",
+    "correo": "incorrecto",
+    "telefono": "80000001",
+    "contrasena": "Prueba901A",
+    "fechaNacimiento": "2000-01-01",
+    "edadCalculada": "26",
+    "sexo": "Femenino",
+    "imagenPerfil": "avatar_default.png"
+}
+
+### Listar — 200
 GET {{api}}/usuarios
 
-### Filtrar usuarios por sexo
-GET {{api}}/usuarios?sexo=Masculino
+### Filtrar — 200
+GET {{api}}/usuarios?sexo=Femenino
 
-### Obtener usuario inexistente (404)
+### Obtener por ID — 200
+GET {{api}}/usuarios/{{crear_usuario.response.body.$.usuario._id}}
+
+### Obtener inexistente — 404
 GET {{api}}/usuarios/999
 
-### Obtener metodología existente por ID (200)
-GET {{api}}/metodologias/c2503d78-f9c8-4711-a32f-653eae109b33
-```
+# PUT y DELETE no estaban implementados en el ZIP original.
 
-
-
-###  CERTIFICACIONES: PUT y DELETE
-
-### Actualizar certificación existente (200)
-PUT {{api}}/certificaciones/<ID_CERTIFICACION>
+### Actualizar conservando código o identidad — 200
+PUT {{api}}/usuarios/{{crear_usuario.response.body.$.usuario._id}}
 Content-Type: application/json
 
 {
-  "codigo": "6002",
-  "nombre": "AWS Certified Solutions Architect - Associate",
-  "descripcion": "Certificación actualizada en arquitectura en la nube"
+    "nombre": "Persona Actualizada",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Ejemplo",
+    "identificacion": "999000901",
+    "correo": "crud901@example.com",
+    "telefono": "80000001",
+    "contrasena": "Prueba901A",
+    "fechaNacimiento": "2000-01-01",
+    "edadCalculada": "26",
+    "sexo": "Femenino",
+    "imagenPerfil": "avatar_default.png"
 }
 
-### Actualizar certificación con datos inválidos / faltantes (400)
-PUT {{api}}/certificaciones/<ID_CERTIFICACION>
+### Actualizar sin nombre — 400
+PUT {{api}}/usuarios/{{crear_usuario.response.body.$.usuario._id}}
 Content-Type: application/json
 
 {
-  "codigo": "ABC",
-  "nombre": "",
-  "descripcion": "Sin nombre ni código numérico"
+    "nombre": "",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Ejemplo",
+    "identificacion": "999000901",
+    "correo": "crud901@example.com",
+    "telefono": "80000001",
+    "contrasena": "Prueba901A",
+    "fechaNacimiento": "2000-01-01",
+    "edadCalculada": "26",
+    "sexo": "Femenino",
+    "imagenPerfil": "avatar_default.png"
 }
 
-### Actualizar certificación inexistente (404)
-PUT {{api}}/certificaciones/no-existe-id
+### Actualizar inexistente — 404
+PUT {{api}}/usuarios/999
 Content-Type: application/json
 
 {
-  "codigo": "6099",
-  "nombre": "Certificación inexistente",
-  "descripcion": "Prueba 404"
+    "nombre": "Persona Actualizada",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Ejemplo",
+    "identificacion": "999000901",
+    "correo": "crud901@example.com",
+    "telefono": "80000001",
+    "contrasena": "Prueba901A",
+    "fechaNacimiento": "2000-01-01",
+    "edadCalculada": "26",
+    "sexo": "Femenino",
+    "imagenPerfil": "avatar_default.png"
 }
 
-### Actualizar certificación con código duplicado (409) — requiere otra certificación creada previamente con otro _id
-PUT {{api}}/certificaciones/<ID_CERTIFICACION_2>
+### Comprobar actualización — 200
+GET {{api}}/usuarios/{{crear_usuario.response.body.$.usuario._id}}
+
+### Registrar segundo elemento para probar conflicto — 201
+# @name crear_otro_usuario
+POST {{api}}/usuarios
 Content-Type: application/json
 
 {
-  "codigo": "6002",
-  "nombre": "Certificación duplicada",
-  "descripcion": "Intento de usar código ya existente"
+    "nombre": "Persona Alternativa",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Ejemplo",
+    "identificacion": "999000902",
+    "correo": "crud902@example.com",
+    "telefono": "80000001",
+    "contrasena": "Prueba901A",
+    "fechaNacimiento": "2000-01-01",
+    "edadCalculada": "26",
+    "sexo": "Femenino",
+    "imagenPerfil": "avatar_default.png"
 }
 
-### Eliminar certificación inexistente (404)
-DELETE {{api}}/certificaciones/no-existe-id
-
-### Eliminar certificación existente (200)
-DELETE {{api}}/certificaciones/<ID_CERTIFICACION>
-
-
-
-
-###  METODOLOGÍAS: PUT y DELETE
-
-### Actualizar metodología existente (200)
-PUT {{api}}/metodologias/<ID_METODOLOGIA>
+### Actualizar usando código o identidad de otro — 409
+PUT {{api}}/usuarios/{{crear_usuario.response.body.$.usuario._id}}
 Content-Type: application/json
 
 {
-  "codigo": "MET-002",
-  "nombre": "Aprendizaje Basado en Proyectos (ABP)",
-  "descripcion": "Metodología práctica actualizada"
+    "nombre": "Persona Alternativa",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Ejemplo",
+    "identificacion": "999000902",
+    "correo": "crud902@example.com",
+    "telefono": "80000001",
+    "contrasena": "Prueba901A",
+    "fechaNacimiento": "2000-01-01",
+    "edadCalculada": "26",
+    "sexo": "Femenino",
+    "imagenPerfil": "avatar_default.png"
 }
 
-### Actualizar metodología con datos inválidos (400)
-PUT {{api}}/metodologias/<ID_METODOLOGIA>
+
+# ==================== CURSOS ====================
+
+### Registrar — 201
+# @name crear_curso
+POST {{api}}/cursos
 Content-Type: application/json
 
 {
-  "codigo": "MET 002",
-  "nombre": "Metodología inválida",
-  "descripcion": "Código con espacio"
+    "escuela": "ESC-901",
+    "carrera": "CAR-901",
+    "codigo": "CUR-901",
+    "generarCodigo": false,
+    "nombre": "Programación de prueba",
+    "estado": "Borrador",
+    "nombrePowerCampus": "Programación",
+    "descripcionCorta": "Curso de prueba",
+    "metaDescripcion": "",
+    "modalidad": "",
+    "nivel": "",
+    "creditos": 3,
+    "horas": 48,
+    "requisitos": "",
+    "moneda": "",
+    "certificacion": "",
+    "tematica": "",
+    "areaSfia": "",
+    "metodologias": [],
+    "metadatos": "",
+    "competencias": "",
+    "capacidades": "",
+    "perfiles": ""
 }
 
-### Actualizar metodología inexistente (404)
-PUT {{api}}/metodologias/no-existe-id
+### Registrar sin nombre — 400
+POST {{api}}/cursos
 Content-Type: application/json
 
 {
-  "codigo": "MET-999",
-  "nombre": "Metodología inexistente",
-  "descripcion": "Prueba 404"
+    "escuela": "ESC-901",
+    "carrera": "CAR-901",
+    "codigo": "CUR-901",
+    "generarCodigo": false,
+    "nombre": "",
+    "estado": "Borrador",
+    "nombrePowerCampus": "Programación",
+    "descripcionCorta": "Curso de prueba",
+    "metaDescripcion": "",
+    "modalidad": "",
+    "nivel": "",
+    "creditos": 3,
+    "horas": 48,
+    "requisitos": "",
+    "moneda": "",
+    "certificacion": "",
+    "tematica": "",
+    "areaSfia": "",
+    "metodologias": [],
+    "metadatos": "",
+    "competencias": "",
+    "capacidades": "",
+    "perfiles": ""
 }
 
-### Actualizar metodología con código duplicado (409) — requiere otra metodología creada previamente con otro _id
-PUT {{api}}/metodologias/<ID_METODOLOGIA_2>
+### Registrar duplicado — 409
+POST {{api}}/cursos
 Content-Type: application/json
 
 {
-  "codigo": "MET-002",
-  "nombre": "Metodología duplicada",
-  "descripcion": "Intento de usar código ya existente"
+    "escuela": "ESC-901",
+    "carrera": "CAR-901",
+    "codigo": "CUR-901",
+    "generarCodigo": false,
+    "nombre": "Programación de prueba",
+    "estado": "Borrador",
+    "nombrePowerCampus": "Programación",
+    "descripcionCorta": "Curso de prueba",
+    "metaDescripcion": "",
+    "modalidad": "",
+    "nivel": "",
+    "creditos": 3,
+    "horas": 48,
+    "requisitos": "",
+    "moneda": "",
+    "certificacion": "",
+    "tematica": "",
+    "areaSfia": "",
+    "metodologias": [],
+    "metadatos": "",
+    "competencias": "",
+    "capacidades": "",
+    "perfiles": ""
 }
 
-### Eliminar metodología inexistente (404)
-DELETE {{api}}/metodologias/no-existe-id
-
-### Eliminar metodología existente (200)
-DELETE {{api}}/metodologias/<ID_METODOLOGIA>
-
-
-
-
-###  USUARIOS: PUT y DELETE 
-
-### Actualizar usuario existente (200)
-PUT {{api}}/usuarios/<ID_USUARIO>
+### Créditos inválidos — 400
+POST {{api}}/cursos
 Content-Type: application/json
 
 {
-  "nombre": "Carlos",
-  "primerApellido": "Benítez",
-  "segundoApellido": "López",
-  "identificacion": "112144489567",
-  "correo": "carlosB@ucenfotec.ac.cr",
-  "telefono": "84455452",
-  "contrasena": "Password22",
-  "fechaNacimiento": "2005-05-10",
-  "edadCalculada": "21 años",
-  "sexo": "Masculino",
-  "imagenPerfil": "avatar_default.png"
+    "escuela": "ESC-901",
+    "carrera": "CAR-901",
+    "codigo": "CUR-901",
+    "generarCodigo": false,
+    "nombre": "Programación de prueba",
+    "estado": "Borrador",
+    "nombrePowerCampus": "Programación",
+    "descripcionCorta": "Curso de prueba",
+    "metaDescripcion": "",
+    "modalidad": "",
+    "nivel": "",
+    "creditos": 50,
+    "horas": 48,
+    "requisitos": "",
+    "moneda": "",
+    "certificacion": "",
+    "tematica": "",
+    "areaSfia": "",
+    "metodologias": [],
+    "metadatos": "",
+    "competencias": "",
+    "capacidades": "",
+    "perfiles": ""
 }
 
-### Actualizar usuario con datos inválidos (400)
-PUT {{api}}/usuarios/<ID_USUARIO>
+### Listar — 200
+GET {{api}}/cursos
+
+### Filtrar — 200
+GET {{api}}/cursos?estado=Borrador
+
+### Obtener por ID — 200
+GET {{api}}/cursos/{{crear_curso.response.body.$.curso._id}}
+
+### Obtener inexistente — 404
+GET {{api}}/cursos/999
+
+### Actualizar conservando código o identidad — 200
+PUT {{api}}/cursos/{{crear_curso.response.body.$.curso._id}}
 Content-Type: application/json
 
 {
-  "nombre": "Ca",
-  "primerApellido": "Benítez",
-  "segundoApellido": "López",
-  "identificacion": "abc",
-  "correo": "correo-no-valido",
-  "telefono": "123",
-  "contrasena": "123",
-  "fechaNacimiento": "2005-05-10",
-  "sexo": "Masculino"
+    "escuela": "ESC-901",
+    "carrera": "CAR-901",
+    "codigo": "CUR-901",
+    "generarCodigo": false,
+    "nombre": "Programación de prueba actualizado",
+    "estado": "Borrador",
+    "nombrePowerCampus": "Programación",
+    "descripcionCorta": "Curso de prueba",
+    "metaDescripcion": "",
+    "modalidad": "",
+    "nivel": "",
+    "creditos": 3,
+    "horas": 48,
+    "requisitos": "",
+    "moneda": "",
+    "certificacion": "",
+    "tematica": "",
+    "areaSfia": "",
+    "metodologias": [],
+    "metadatos": "",
+    "competencias": "",
+    "capacidades": "",
+    "perfiles": ""
 }
 
-### Actualizar usuario inexistente (404)
-PUT {{api}}/usuarios/no-existe-id
+### Actualizar sin nombre — 400
+PUT {{api}}/cursos/{{crear_curso.response.body.$.curso._id}}
 Content-Type: application/json
 
 {
-  "nombre": "Carlos",
-  "primerApellido": "Benítez",
-  "segundoApellido": "López",
-  "identificacion": "999999999",
-  "correo": "noexiste@ucenfotec.ac.cr",
-  "telefono": "88887777",
-  "contrasena": "Password22",
-  "fechaNacimiento": "2005-05-10",
-  "sexo": "Masculino"
+    "escuela": "ESC-901",
+    "carrera": "CAR-901",
+    "codigo": "CUR-901",
+    "generarCodigo": false,
+    "nombre": "",
+    "estado": "Borrador",
+    "nombrePowerCampus": "Programación",
+    "descripcionCorta": "Curso de prueba",
+    "metaDescripcion": "",
+    "modalidad": "",
+    "nivel": "",
+    "creditos": 3,
+    "horas": 48,
+    "requisitos": "",
+    "moneda": "",
+    "certificacion": "",
+    "tematica": "",
+    "areaSfia": "",
+    "metodologias": [],
+    "metadatos": "",
+    "competencias": "",
+    "capacidades": "",
+    "perfiles": ""
 }
 
-### Actualizar usuario con identificación o correo duplicado (409) — requiere otro usuario creado previamente con otro _id
-PUT {{api}}/usuarios/<ID_USUARIO_2>
+### Actualizar inexistente — 404
+PUT {{api}}/cursos/999
 Content-Type: application/json
 
 {
-  "nombre": "Otro",
-  "primerApellido": "Usuario",
-  "segundoApellido": "Prueba",
-  "identificacion": "112144489567",
-  "correo": "carlosB@ucenfotec.ac.cr",
-  "telefono": "88886666",
-  "contrasena": "Password22",
-  "fechaNacimiento": "2000-01-01",
-  "sexo": "Masculino"
+    "escuela": "ESC-901",
+    "carrera": "CAR-901",
+    "codigo": "CUR-901",
+    "generarCodigo": false,
+    "nombre": "Programación de prueba actualizado",
+    "estado": "Borrador",
+    "nombrePowerCampus": "Programación",
+    "descripcionCorta": "Curso de prueba",
+    "metaDescripcion": "",
+    "modalidad": "",
+    "nivel": "",
+    "creditos": 3,
+    "horas": 48,
+    "requisitos": "",
+    "moneda": "",
+    "certificacion": "",
+    "tematica": "",
+    "areaSfia": "",
+    "metodologias": [],
+    "metadatos": "",
+    "competencias": "",
+    "capacidades": "",
+    "perfiles": ""
 }
 
-### Eliminar usuario inexistente (404)
-DELETE {{api}}/usuarios/no-existe-id
+### Comprobar actualización — 200
+GET {{api}}/cursos/{{crear_curso.response.body.$.curso._id}}
 
-### Eliminar usuario existente (200)
-DELETE {{api}}/usuarios/<ID_USUARIO>
+### Registrar segundo elemento para probar conflicto — 201
+# @name crear_otro_curso
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+    "escuela": "ESC-901",
+    "carrera": "CAR-901",
+    "codigo": "CUR-902",
+    "generarCodigo": false,
+    "nombre": "Programación de prueba alternativo",
+    "estado": "Borrador",
+    "nombrePowerCampus": "Programación",
+    "descripcionCorta": "Curso de prueba",
+    "metaDescripcion": "",
+    "modalidad": "",
+    "nivel": "",
+    "creditos": 3,
+    "horas": 48,
+    "requisitos": "",
+    "moneda": "",
+    "certificacion": "",
+    "tematica": "",
+    "areaSfia": "",
+    "metodologias": [],
+    "metadatos": "",
+    "competencias": "",
+    "capacidades": "",
+    "perfiles": ""
+}
+
+### Actualizar usando código o identidad de otro — 409
+PUT {{api}}/cursos/{{crear_curso.response.body.$.curso._id}}
+Content-Type: application/json
+
+{
+    "escuela": "ESC-901",
+    "carrera": "CAR-901",
+    "codigo": "CUR-902",
+    "generarCodigo": false,
+    "nombre": "Programación de prueba alternativo",
+    "estado": "Borrador",
+    "nombrePowerCampus": "Programación",
+    "descripcionCorta": "Curso de prueba",
+    "metaDescripcion": "",
+    "modalidad": "",
+    "nivel": "",
+    "creditos": 3,
+    "horas": 48,
+    "requisitos": "",
+    "moneda": "",
+    "certificacion": "",
+    "tematica": "",
+    "areaSfia": "",
+    "metodologias": [],
+    "metadatos": "",
+    "competencias": "",
+    "capacidades": "",
+    "perfiles": ""
+}
+
+
+# ==================== ELIMINACIONES ====================
+# Se eliminan al final en orden inverso para conservar las referencias durante las pruebas.
+
+# cursos
+
+### Eliminar segundo registro — 200
+DELETE {{api}}/cursos/{{crear_otro_curso.response.body.$.curso._id}}
+
+### Eliminar registro — 200
+DELETE {{api}}/cursos/{{crear_curso.response.body.$.curso._id}}
+
+### Comprobar que ya no existe — 404
+GET {{api}}/cursos/{{crear_curso.response.body.$.curso._id}}
+
+### Eliminar inexistente — 404
+DELETE {{api}}/cursos/999
+
+### Listar después de eliminar — 200
+GET {{api}}/cursos
+
+# usuarios
+
+### Eliminar segundo registro — 200
+DELETE {{api}}/usuarios/{{crear_otro_usuario.response.body.$.usuario._id}}
+
+### Eliminar registro — 200
+DELETE {{api}}/usuarios/{{crear_usuario.response.body.$.usuario._id}}
+
+### Comprobar que ya no existe — 404
+GET {{api}}/usuarios/{{crear_usuario.response.body.$.usuario._id}}
+
+### Eliminar inexistente — 404
+DELETE {{api}}/usuarios/999
+
+### Listar después de eliminar — 200
+GET {{api}}/usuarios
+
+# niveles
+
+### Eliminar segundo registro — 200
+DELETE {{api}}/niveles/{{crear_otro_nivel.response.body.$.nivel._id}}
+
+### Eliminar registro — 200
+DELETE {{api}}/niveles/{{crear_nivel.response.body.$.nivel._id}}
+
+### Comprobar que ya no existe — 404
+GET {{api}}/niveles/{{crear_nivel.response.body.$.nivel._id}}
+
+### Eliminar inexistente — 404
+DELETE {{api}}/niveles/999
+
+### Listar después de eliminar — 200
+GET {{api}}/niveles
+
+# tematicas
+
+### Eliminar segundo registro — 200
+DELETE {{api}}/tematicas/{{crear_otro_tematica.response.body.$.tematica._id}}
+
+### Eliminar registro — 200
+DELETE {{api}}/tematicas/{{crear_tematica.response.body.$.tematica._id}}
+
+### Comprobar que ya no existe — 404
+GET {{api}}/tematicas/{{crear_tematica.response.body.$.tematica._id}}
+
+### Eliminar inexistente — 404
+DELETE {{api}}/tematicas/999
+
+### Listar después de eliminar — 200
+GET {{api}}/tematicas
+
+# area-sfia
+
+### Eliminar segundo registro — 200
+DELETE {{sfia}}/{{crear_otro_area.response.body.$.area._id}}
+
+### Eliminar registro — 200
+DELETE {{sfia}}/{{crear_area.response.body.$.area._id}}
+
+### Comprobar que ya no existe — 404
+GET {{sfia}}/{{crear_area.response.body.$.area._id}}
+
+### Eliminar inexistente — 404
+DELETE {{sfia}}/999
+
+### Listar después de eliminar — 200
+GET {{sfia}}
+
+# certificaciones
+
+### Eliminar segundo registro — 200
+DELETE {{api}}/certificaciones/{{crear_otro_certificacion.response.body.$.certificacion._id}}
+
+### Eliminar registro — 200
+DELETE {{api}}/certificaciones/{{crear_certificacion.response.body.$.certificacion._id}}
+
+### Comprobar que ya no existe — 404
+GET {{api}}/certificaciones/{{crear_certificacion.response.body.$.certificacion._id}}
+
+### Eliminar inexistente — 404
+DELETE {{api}}/certificaciones/999
+
+### Listar después de eliminar — 200
+GET {{api}}/certificaciones
+
+# metodologias
+
+### Eliminar segundo registro — 200
+DELETE {{api}}/metodologias/{{crear_otro_metodologia.response.body.$.metodologia._id}}
+
+### Eliminar registro — 200
+DELETE {{api}}/metodologias/{{crear_metodologia.response.body.$.metodologia._id}}
+
+### Comprobar que ya no existe — 404
+GET {{api}}/metodologias/{{crear_metodologia.response.body.$.metodologia._id}}
+
+### Eliminar inexistente — 404
+DELETE {{api}}/metodologias/999
+
+### Listar después de eliminar — 200
+GET {{api}}/metodologias
+
+# carreras
+
+### Eliminar segundo registro — 200
+DELETE {{api}}/carreras/{{crear_otro_carrera.response.body.$.carrera._id}}
+
+### Eliminar registro — 200
+DELETE {{api}}/carreras/{{crear_carrera.response.body.$.carrera._id}}
+
+### Comprobar que ya no existe — 404
+GET {{api}}/carreras/{{crear_carrera.response.body.$.carrera._id}}
+
+### Eliminar inexistente — 404
+DELETE {{api}}/carreras/999
+
+### Listar después de eliminar — 200
+GET {{api}}/carreras
+
+# escuelas
+
+### Eliminar segundo registro — 200
+DELETE {{api}}/escuelas/{{crear_otro_escuela.response.body.$.escuela._id}}
+
+### Eliminar registro — 200
+DELETE {{api}}/escuelas/{{crear_escuela.response.body.$.escuela._id}}
+
+### Comprobar que ya no existe — 404
+GET {{api}}/escuelas/{{crear_escuela.response.body.$.escuela._id}}
+
+### Eliminar inexistente — 404
+DELETE {{api}}/escuelas/999
+
+### Listar después de eliminar — 200
+GET {{api}}/escuelas

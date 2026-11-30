@@ -16,7 +16,6 @@ const escuelasRoutes = require('./routes/escuelas.routes');
 const cursosRoutes = require('./routes/cursos.routes');
 const sfiaRoutes = require('./routes/area_sfia.routes');
 const tematicaRoutes = require('/routes/tematicas.routes');
-const nivelesRoutes = require('/routes/niveles.routes');
 
 const app = express();
 

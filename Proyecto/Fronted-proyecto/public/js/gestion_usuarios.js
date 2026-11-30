@@ -18,13 +18,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (btnRegistrar) {
-    btnRegistrar.addEventListener('click', () => {
-        window.location.href = 'registrar_adentro.html';
-    });
+        btnRegistrar.addEventListener('click', () => {
+            window.location.href = 'registrar_adentro.html';
+        });
     }
 
     const normalizar = (texto) => {
         return String(texto ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    };
+
+    const esc = (texto) => {
+        return String(texto ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     };
 
     // Función auxiliar para calcular la edad por si algún registro no la trae guardada
@@ -70,12 +79,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const edadCalculada = usuario.edadCalculada || calcularEdad(usuario.fechaNacimiento);
 
             fila.innerHTML = `
-                <td style="font-weight: bold; color: #084599;">${usuario.identificacion || 'N/D'}</td>
-                <td>${nombreCompleto || 'N/D'}</td>
-                <td>${usuario.correo || 'N/D'}</td>
-                <td>${usuario.telefono || 'N/D'}</td>
-                <td>${usuario.sexo || 'N/D'}</td>
-                <td>${edadCalculada}</td>
+                <td style="font-weight: bold; color: #084599;">${esc(usuario.identificacion || 'N/D')}</td>
+                <td>${esc(nombreCompleto || 'N/D')}</td>
+                <td>${esc(usuario.correo || 'N/D')}</td>
+                <td>${esc(usuario.telefono || 'N/D')}</td>
+                <td>${esc(usuario.sexo || 'N/D')}</td>
+                <td>${esc(edadCalculada)}</td>
             `;
 
             cuerpoTabla.appendChild(fila);
@@ -100,12 +109,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 : (respuesta.usuarios || respuesta.data || []);
             renderizarTabla();
         } catch (error) {
-            usuarios = [];
-            renderizarTabla();
-            if (errorFormulario) {
-                errorFormulario.textContent = error.message || 'No se pudieron cargar los usuarios desde la API.';
-                errorFormulario.className = 'error campo_completo';
+         usuarios = [];
+        const msgError = error.message || 'No se pudieron cargar los usuarios desde la API.';
+        if (cuerpoTabla) {
+            cuerpoTabla.innerHTML =
+                '<tr><td colspan="6" class="vacio text-center text-danger py-3">' + esc(msgError) + '</td></tr>';
             }
+            if (conteoUsuarios) {
+                conteoUsuarios.textContent = 'Mostrando 0 de 0 usuarios';
+            }
+
         }
     };
 

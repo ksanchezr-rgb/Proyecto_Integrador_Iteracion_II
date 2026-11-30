@@ -32,11 +32,14 @@ textarea:focus-visible {
   object-fit: contain; 
 }
 
-.enlace_menu, 
-.navbar-nav .nav-link.enlace_menu { 
+.enlace_menu { 
   color: #ffffff !important; 
   text-decoration: none !important;
+  padding: 5px 10px;
+  font-weight: bold;
+  font-size: 0.9rem;
   border-bottom: 2px solid transparent;
+  transition: 0.3s;
 }
 
 .enlace_menu:hover, 
@@ -44,39 +47,45 @@ textarea:focus-visible {
   border-bottom-color: #ffffff; 
 }
 
-.btn_idioma,
-.btn.btn_idioma  { 
+.btn_header {
+  padding: 8px 16px;
+  font-weight: bold;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: 0.3s;
+  border: none;
+}
+
+.btn_idioma { 
   background-color: var(--azul-principal); 
-  color: #ffffff !important; 
-  border: none !important; 
-  box-shadow: none !important; 
-  border-radius: 20px !important; 
+  color: #ffffff;
+  border: none;
+  border-radius: 20px;
 }
 
 .btn_idioma:hover,
-.btn_idioma:focus-visible,
-.btn.btn_idioma:hover,
-.btn.btn_idioma:focus-visible { 
+.btn_idioma:focus-visible { 
   background-color: var(--azul-oscuro); 
-  color: #ffffff !important; 
-  border: none !important; 
-  box-shadow: none !important;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
 }
 
-.btn_salir,
-.btn.btn_salir { 
-  background-color: var(--rojo-salir);
-  color: #ffffff !important; 
-  border: none !important; 
-  border-radius: 8px !important;  
+.btn_salir { 
+  background-color: var(--rojo-salir); 
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
 }
 
 .btn_salir:hover,
-.btn_salir:focus-visible,
-.btn.btn_salir:hover,
-.btn.btn_salir:focus-visible { 
+.btn_salir:focus-visible { 
   background-color: var(--rojo-salir-hover); 
-  color: #ffffff !important;
+}
+
+.btn.btn_header {
+  border: none;
+  box-shadow: none;
 }
 
 /* Lista del menú lateral */

@@ -88,4 +88,60 @@ function crear(req, res) {
     carrera
   });
 }
-module.exports = { listar, obtener, crear };
+
+// PUT /api/carreras/:id
+function actualizar(req, res) {
+    const carrera = buscar(req.params.id);
+
+    if (!carrera) {
+        return res.status(404).json({
+            mensaje: 'La carrera no existe'
+        });
+    }
+
+    const error = validar(req.body);
+
+    if (error) {
+        return res.status(400).json({ mensaje: error });
+    }
+
+    const { codigo, nombre, escuela } = req.body;
+
+    const repetido = carreras.some(
+        (otra) => otra.codigo === codigo && otra._id !== carrera._id
+    );
+
+    if (repetido) {
+        return res.status(409).json({
+            mensaje: 'Ya existe una carrera con ese código'
+        });
+    }
+
+    carrera.codigo = codigo;
+    carrera.nombre = nombre;
+    carrera.escuela = escuela;
+
+    res.json({
+        mensaje: 'Carrera actualizada',
+        carrera
+    });
+}
+
+// DELETE /api/carreras/:id
+function eliminar(req, res) {
+    const posicion = carreras.findIndex(
+        (carrera) => carrera._id === req.params.id
+    );
+
+    if (posicion === -1) {
+        return res.status(404).json({
+            mensaje: 'La carrera no existe'
+        });
+    }
+
+    carreras.splice(posicion, 1);
+
+    res.json({ mensaje: 'Carrera eliminada' });
+}
+
+module.exports = { listar, obtener, crear, actualizar, eliminar };

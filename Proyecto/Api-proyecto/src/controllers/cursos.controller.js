@@ -183,4 +183,105 @@ function crear(req, res) {
   });
 }
 
-module.exports = { listar, obtener, crear };
+// PUT /api/cursos/:id
+function actualizar(req, res) {
+    const curso = buscar(req.params.id);
+
+    if (!curso) {
+        return res.status(404).json({
+            mensaje: 'El curso no existe'
+        });
+    }
+
+    const error = validar(req.body);
+
+    if (error) {
+        return res.status(400).json({ mensaje: error });
+    }
+
+    const {
+        escuela,
+        carrera,
+        codigo,
+        generarCodigo,
+        nombre,
+        estado,
+        nombrePowerCampus,
+        descripcionCorta,
+        metaDescripcion,
+        modalidad,
+        nivel,
+        creditos,
+        horas,
+        requisitos,
+        moneda,
+        certificacion,
+        tematica,
+        areaSfia,
+        metodologias,
+        metadatos,
+        competencias,
+        capacidades,
+        perfiles
+    } = req.body;
+
+    const repetido = cursos.some(
+        (otro) => !generarCodigo &&
+                  otro.codigo === codigo &&
+                  otro._id !== curso._id
+    );
+
+    if (repetido) {
+        return res.status(409).json({
+            mensaje: 'Ya existe un curso con ese código'
+        });
+    }
+
+    curso.escuela = escuela;
+    curso.carrera = carrera;
+    curso.codigo = generarCodigo ? '' : codigo;
+    curso.generarCodigo = generarCodigo;
+    curso.nombre = nombre;
+    curso.estado = estado;
+    curso.nombrePowerCampus = nombrePowerCampus;
+    curso.descripcionCorta = descripcionCorta;
+    curso.metaDescripcion = metaDescripcion;
+    curso.modalidad = modalidad;
+    curso.nivel = nivel;
+    curso.creditos = creditos === '' || creditos == null ? '' : Number(creditos);
+    curso.horas = horas === '' || horas == null ? '' : Number(horas);
+    curso.requisitos = requisitos;
+    curso.moneda = moneda;
+    curso.certificacion = certificacion;
+    curso.tematica = tematica;
+    curso.areaSfia = areaSfia;
+    curso.metodologias = metodologias;
+    curso.metadatos = metadatos;
+    curso.competencias = competencias;
+    curso.capacidades = capacidades;
+    curso.perfiles = perfiles;
+
+    res.json({
+        mensaje: 'Curso actualizado',
+        curso
+    });
+}
+
+// DELETE /api/cursos/:id
+function eliminar(req, res) {
+    const posicion = cursos.findIndex(
+        (curso) => curso._id === req.params.id
+    );
+
+    if (posicion === -1) {
+        return res.status(404).json({
+            mensaje: 'El curso no existe'
+        });
+    }
+
+    cursos.splice(posicion, 1);
+
+    res.json({ mensaje: 'Curso eliminado' });
+}
+
+module.exports = { listar, obtener, crear, actualizar, eliminar };

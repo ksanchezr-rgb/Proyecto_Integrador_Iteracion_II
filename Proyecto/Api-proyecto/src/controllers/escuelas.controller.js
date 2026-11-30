@@ -83,4 +83,59 @@ function crear(req, res) {
   });
 }
 
-module.exports = { listar, obtener, crear };
+// PUT /api/escuelas/:id
+function actualizar(req, res) {
+    const escuela = buscar(req.params.id);
+
+    if (!escuela) {
+        return res.status(404).json({
+            mensaje: 'La escuela no existe'
+        });
+    }
+
+    const error = validar(req.body);
+
+    if (error) {
+        return res.status(400).json({ mensaje: error });
+    }
+
+    const { codigo, nombre, director } = req.body;
+
+    const repetido = escuelas.some(
+        (otra) => otra.codigo === codigo && otra._id !== escuela._id
+    );
+
+    if (repetido) {
+        return res.status(409).json({
+            mensaje: 'Ya existe una escuela con ese código'
+        });
+    }
+
+    escuela.codigo = codigo;
+    escuela.nombre = nombre;
+    escuela.director = director;
+
+    res.json({
+        mensaje: 'Escuela actualizada',
+        escuela
+    });
+}
+
+// DELETE /api/escuelas/:id
+function eliminar(req, res) {
+    const posicion = escuelas.findIndex(
+        (escuela) => escuela._id === req.params.id
+    );
+
+    if (posicion === -1) {
+        return res.status(404).json({
+            mensaje: 'La escuela no existe'
+        });
+    }
+
+    escuelas.splice(posicion, 1);
+
+    res.json({ mensaje: 'Escuela eliminada' });
+}
+
+module.exports = { listar, obtener, crear, actualizar, eliminar };

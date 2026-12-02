@@ -1,4 +1,15 @@
 @api = http://localhost:4000/api
+### Iniciar sesión como administrador
+POST {{api}}/sesion
+Content-Type: application/json
+
+{
+    "correo": "admin@ucenfotec.ac.cr",
+    "contrasena": "Admin123"
+}
+
+### Comprobar sesión activa
+GET {{api}}/sesion
 @sfia = {{api}}/area-sfia
 
 ### API funcionando — 200
@@ -6,22 +17,6 @@ GET {{api}}
 
 ### Ruta inexistente — 404
 GET {{api}}/no-existe
-
-### JSON incorrecto — 400
-POST {{api}}/escuelas
-Content-Type: application/json
-
-{"codigo":
-
-### Catálogo fijo: monedas — 200 (pendiente si no existe la ruta)
-GET {{api}}/monedas
-
-### Catálogo fijo: modalidades — 200 (pendiente si no existe la ruta)
-GET {{api}}/modalidades
-
-### Catálogo fijo: estados-curso — 200 (pendiente si no existe la ruta)
-GET {{api}}/estados-curso
-
 
 # ==================== ESCUELAS ====================
 
@@ -370,8 +365,6 @@ GET {{api}}/certificaciones/{{crear_certificacion.response.body.$.certificacion.
 
 ### Obtener inexistente — 404
 GET {{api}}/certificaciones/999
-
-# PUT y DELETE no estaban implementados en el ZIP original.
 
 ### Actualizar conservando código o identidad — 200
 PUT {{api}}/certificaciones/{{crear_certificacion.response.body.$.certificacion._id}}

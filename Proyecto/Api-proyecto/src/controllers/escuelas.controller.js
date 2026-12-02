@@ -1,5 +1,5 @@
 // escuelas.controller.js: recibe las peticiones de escuelas.
-
+const Escuela = require('../models/Escuela');
 const crypto = require('crypto');
 const escuelas = require('../data/escuelas');
 
@@ -49,38 +49,20 @@ function obtener(req, res) {
 }
 
 // POST /api/escuelas
-function crear(req, res) {
-  const error = validar(req.body);
+async function crear(req, res) {
 
-  if (error) {
-    return res.status(400).json({ mensaje: error });
-  }
+    const { codigo, nombre, director } = req.body;
 
-  const { codigo, nombre, director } = req.body;
-
-  // Comprueba que no exista otra escuela con el mismo código.
-  if (escuelas.some((escuela) => escuela.codigo === codigo)) {
-    return res.status(409).json({
-      mensaje: 'Ya existe una escuela con ese código'
+    const escuela = await Escuela.create({
+        codigo,
+        nombre,
+        director
     });
-  }
 
-  // Crea la nueva escuela.
-  const escuela = {
-    _id: crypto.randomUUID(),
-    codigo,
-    nombre,
-    director
-  };
-
-  // Guarda la escuela temporalmente.
-  escuelas.push(escuela);
-
-  // Responde que el registro fue exitoso.
-  res.status(201).json({
-    mensaje: 'Escuela registrada',
-    escuela
-  });
+    res.status(201).json({
+        mensaje: 'Escuela registrada',
+        escuela
+    });
 }
 
 // PUT /api/escuelas/:id

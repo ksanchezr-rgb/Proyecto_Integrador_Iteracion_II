@@ -222,20 +222,19 @@ async function actualizar(req, res) {
 }
 
 // DELETE /api/cursos/:id
-function eliminar(req, res) {
-    const posicion = cursos.findIndex(
-        (curso) => curso._id === req.params.id
-    );
+async function eliminar(req, res) {
 
-    if (posicion === -1) {
+    const curso = await Curso.findByIdAndDelete(req.params.id);
+
+    if (!curso) {
         return res.status(404).json({
             mensaje: 'El curso no existe'
         });
     }
 
-    cursos.splice(posicion, 1);
-
-    res.json({ mensaje: 'Curso eliminado' });
+    res.json({
+        mensaje: 'Curso eliminado'
+    });
 }
 
 module.exports = { listar, obtener, crear, actualizar, eliminar };

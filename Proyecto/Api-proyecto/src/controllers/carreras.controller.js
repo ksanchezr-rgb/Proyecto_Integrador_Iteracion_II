@@ -92,20 +92,19 @@ async function actualizar(req, res) {
 }
 
 // DELETE /api/carreras/:id
-function eliminar(req, res) {
-    const posicion = carreras.findIndex(
-        (carrera) => carrera._id === req.params.id
-    );
+async function eliminar(req, res) {
 
-    if (posicion === -1) {
+    const carrera = await Carrera.findByIdAndDelete(req.params.id);
+
+    if (!carrera) {
         return res.status(404).json({
             mensaje: 'La carrera no existe'
         });
     }
 
-    carreras.splice(posicion, 1);
-
-    res.json({ mensaje: 'Carrera eliminada' });
+    res.json({
+        mensaje: 'Carrera eliminada'
+    });
 }
 
 module.exports = { listar, obtener, crear, actualizar, eliminar };

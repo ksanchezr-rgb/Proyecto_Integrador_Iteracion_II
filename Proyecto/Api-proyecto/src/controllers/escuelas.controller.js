@@ -93,20 +93,19 @@ async function actualizar(req, res) {
 }
 
 // DELETE /api/escuelas/:id
-function eliminar(req, res) {
-    const posicion = escuelas.findIndex(
-        (escuela) => escuela._id === req.params.id
-    );
+async function eliminar(req, res) {
 
-    if (posicion === -1) {
+    const escuela = await Escuela.findByIdAndDelete(req.params.id);
+
+    if (!escuela) {
         return res.status(404).json({
             mensaje: 'La escuela no existe'
         });
     }
 
-    escuelas.splice(posicion, 1);
-
-    res.json({ mensaje: 'Escuela eliminada' });
+    res.json({
+        mensaje: 'Escuela eliminada'
+    });
 }
 
 module.exports = { listar, obtener, crear, actualizar, eliminar };

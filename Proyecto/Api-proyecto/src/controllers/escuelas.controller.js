@@ -31,13 +31,17 @@ function buscar(id) {
 }
 
 // GET /api/escuelas
-function listar(req, res) {
+async function listar(req, res) {
+
+    const escuelas = await Escuela.find({}).sort({ nombre: 1 });
+
     res.json(escuelas);
 }
 
 // GET /api/escuelas/:id
-function obtener(req, res) {
-    const escuela = buscar(req.params.id);
+async function obtener(req, res) {
+
+    const escuela = await Escuela.findById(req.params.id);
 
     if (!escuela) {
         return res.status(404).json({

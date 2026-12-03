@@ -1,8 +1,11 @@
+
 // Usuario.js: define la forma y las reglas de los usuarios.
+
 const mongoose = require('mongoose');
 const { ROLES } = require('../config/roles');
 
 const usuarioSchema = new mongoose.Schema(
+
     {
         nombre: {
             type: String,

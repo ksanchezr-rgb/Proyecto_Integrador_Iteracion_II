@@ -44,3 +44,133 @@ Content-Type: application/json
     "nombre": "Otra escuela",
     "director": "María López"
 }
+
+### CARRERAS - Registrar correctamente
+POST http://localhost:4000/api/carreras
+Content-Type: application/json
+
+{
+    "codigo": "CAR-900",
+    "nombre": "Ingeniería de Software",
+    "escuela": "Escuela de Tecnología"
+}
+
+### CARRERAS - Registrar sin código
+POST http://localhost:4000/api/carreras
+Content-Type: application/json
+
+{
+    "nombre": "Ingeniería de Software",
+    "escuela": "Escuela de Tecnología"
+}
+
+### CARRERAS - Registrar sin nombre
+POST http://localhost:4000/api/carreras
+Content-Type: application/json
+
+{
+    "codigo": "CAR-901",
+    "escuela": "Escuela de Tecnología"
+}
+
+### CARRERAS - Registrar sin escuela
+POST http://localhost:4000/api/carreras
+Content-Type: application/json
+
+{
+    "codigo": "CAR-902",
+    "nombre": "Ingeniería de Software"
+}
+
+### CARRERAS - Registrar código repetido
+POST http://localhost:4000/api/carreras
+Content-Type: application/json
+
+{
+    "codigo": "CAR-900",
+    "nombre": "Ingeniería Industrial",
+    "escuela": "Escuela de Ingeniería"
+}
+
+### CURSOS - Registrar curso completo
+POST http://localhost:4000/api/cursos
+Content-Type: application/json
+
+{
+    "escuela": "Escuela de Tecnología",
+    "carrera": "Ingeniería de Software",
+    "programa": "Programación",
+    "codigo": "CUR-900",
+    "generarCodigo": false,
+    "nombre": "Introducción a la programación",
+    "periodoEcommerce": "2027-I",
+    "estado": "Borrador",
+    "nombrePowerCampus": "Introducción a programación",
+    "descripcion": "Curso introductorio de programación.",
+    "descripcionCorta": "Aprendizaje de fundamentos de programación.",
+    "descripcionLarga": "El curso desarrolla habilidades para resolver problemas mediante algoritmos.",
+    "metaDescripcion": "Curso básico de programación",
+    "modalidad": "Virtual",
+    "nivel": "Básico",
+    "creditos": 3,
+    "horas": 48,
+    "horasExtraclase": 24,
+    "requisitos": "Ninguno",
+    "requisitosIndispensables": "Computadora",
+    "requisitosDeseables": "Conocimientos de lógica",
+    "moneda": "CRC",
+    "tematica": "Programación",
+    "areaSfia": "Desarrollo de software",
+    "metodologias": ["Aprendizaje práctico"],
+    "descripcionMetodologia": "Resolución de ejercicios prácticos",
+    "competencias": "Desarrollar soluciones informáticas",
+    "capacidades": "Diseñar algoritmos básicos",
+    "perfiles": "Estudiantes de tecnología",
+    "perfilIngreso": "Estudiantes principiantes",
+    "perfilSalida": "Estudiantes capaces de programar",
+    "casaCertificadora": "Cenfotec",
+    "certificacion": "Fundamentos de programación",
+    "palabrasClave": ["Programación", "Algoritmos"],
+    "metadatos": "Curso de tecnología"
+}
+
+### CURSOS - Registrar borrador
+POST http://localhost:4000/api/cursos
+Content-Type: application/json
+
+{
+    "codigo": "CUR-901",
+    "escuela": "Escuela de Tecnología",
+    "nombre": "Bases de datos",
+    "estado": "Borrador"
+}
+
+### ESCUELAS - Listar todas las escuelas
+GET http://localhost:4000/api/escuelas
+
+###
+GET http://localhost:4000/api/escuelas/6b0e305675cc9e1e4d7b6413
+
+### CARRERAS - Listar todas
+GET http://localhost:4000/api/carreras
+
+### CARRERAS - Obtener por ID
+GET http://localhost:4000/api/carreras/6b0e305675cc9e1e4d7b6416
+
+### CARRERAS - ID inexistente
+GET http://localhost:4000/api/carreras/000000000000000000000000
+
+### CARRERAS - ID inválido
+GET http://localhost:4000/api/carreras/abc
+
+### CURSOS - Listar todos
+GET http://localhost:4000/api/cursos
+
+### CURSOS - Obtener por ID
+GET http://localhost:4000/api/cursos/6b10c6e534d150d2547f31f0
+
+### CURSOS - ID inexistente
+GET http://localhost:4000/api/cursos/000000000000000000000000
+
+### CURSOS - ID inválido
+GET http://localhost:4000/api/cursos/abc

@@ -1,6 +1,5 @@
 // cursos.controller.js: recibe las peticiones de cursos.
-
-const crypto = require('crypto');
+const Curso = require('../models/Curso');
 const cursos = require('../data/cursos');
 
 // Mensajes para los campos obligatorios.
@@ -79,19 +78,17 @@ function buscar(id) {
 }
 
 // GET /api/cursos
-function listar(req, res) {
-    const { estado } = req.query;
+async function listar(req, res) {
 
-    const resultado = estado
-        ? cursos.filter((curso) => curso.estado === estado)
-        : cursos;
+    const cursos = await Curso.find({}).sort({ nombre: 1 });
 
-    res.json(resultado);
+    res.json(cursos);
 }
 
 // GET /api/cursos/:id
-function obtener(req, res) {
-    const curso = buscar(req.params.id);
+async function obtener(req, res) {
+
+    const curso = await Curso.findById(req.params.id);
 
     if (!curso) {
         return res.status(404).json({
@@ -103,84 +100,59 @@ function obtener(req, res) {
 }
 
 // POST /api/cursos
-function crear(req, res) {
-  const error = validar(req.body);
+async function crear(req, res) {
+    const {
+        escuela, carrera, programa, codigo, generarCodigo, nombre, periodoEcommerce, estado, nombrePowerCampus, descripcion, descripcionCorta, descripcionLarga,
+        metaDescripcion, modalidad,nivel, creditos, horas, horasExtraclase, requisitos, requisitosIndispensables, requisitosDeseables, moneda, tematica,
+        areaSfia, metodologias, descripcionMetodologia, competencias, capacidades, perfiles, perfilIngreso, perfilSalida, casaCertificadora,certificacion,
+        palabrasClave,metadatos
+    } = req.body;
 
-  if (error) {
-    return res.status(400).json({ mensaje: error });
-  }
-
-  const {
-    escuela,
-    carrera,
-    codigo,
-    generarCodigo,
-    nombre,
-    estado,
-    nombrePowerCampus,
-    descripcionCorta,
-    metaDescripcion,
-    modalidad,
-    nivel,
-    creditos,
-    horas,
-    requisitos,
-    moneda,
-    certificacion,
-    tematica,
-    areaSfia,
-    metodologias,
-    metadatos,
-    competencias,
-    capacidades,
-    perfiles
-  } = req.body;
-
-  // Comprueba que no exista otro curso con el mismo código.
-  if (!generarCodigo && cursos.some(
-    (curso) => curso.codigo === codigo
-  )) {
-    return res.status(409).json({
-      mensaje: 'Ya existe un curso con ese código'
+    const curso = await Curso.create({
+        escuela,
+        carrera,
+        programa,
+        codigo: generarCodigo ? '' : codigo,
+        generarCodigo,
+        nombre,
+        periodoEcommerce,
+        estado,
+        nombrePowerCampus,
+        descripcion,
+        descripcionCorta,
+        descripcionLarga,
+        metaDescripcion,
+        modalidad,
+        nivel,
+        creditos,
+        horas,
+        horasExtraclase,
+        requisitos,
+        requisitosIndispensables,
+        requisitosDeseables,
+        moneda,
+        tematica,
+        areaSfia,
+        metodologias,
+        descripcionMetodologia,
+        competencias,
+        capacidades,
+        perfiles,
+        perfilIngreso,
+        perfilSalida,
+        casaCertificadora,
+        certificacion,
+        palabrasClave,
+        metadatos,
+        fechaModificacionMetadata: metadatos
+            ? new Date()
+            : undefined
     });
-  }
 
-  // Crea el nuevo curso.
-  const curso = {
-    _id: crypto.randomUUID(),
-    escuela,
-    carrera,
-    codigo: generarCodigo ? '' : codigo,
-    generarCodigo,
-    nombre,
-    estado,
-    nombrePowerCampus,
-    descripcionCorta,
-    metaDescripcion,
-    modalidad,
-    nivel,
-    creditos: creditos === '' || creditos == null ? '' : Number(creditos),
-    horas: horas === '' || horas == null ? '' : Number(horas),
-    requisitos,
-    moneda,
-    certificacion,
-    tematica,
-    areaSfia,
-    metodologias,
-    metadatos,
-    competencias,
-    capacidades,
-    perfiles
-  };
-
-  // Guarda el curso temporalmente.
-  cursos.push(curso);
-
-  // Responde que el registro fue exitoso.
-  res.status(201).json({
-    mensaje: 'Curso registrado',
-    curso
-  });
+    res.status(201).json({
+        mensaje: 'Curso registrado',
+        curso
+    });
 }
 
 // PUT /api/cursos/:id

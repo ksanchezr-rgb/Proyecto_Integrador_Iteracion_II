@@ -8,15 +8,63 @@ const selectCarrera = document.getElementById('carrera');
 const idCursoEditando = new URLSearchParams(window.location.search).get('editar');
 let cursoEditando = null;
  
-// Mismo orden que aparecen en la pantalla (sirve para enfocar el primer error)
-const CAMPOS_CON_ERROR = ['escuela', 'carrera', 'codigo', 'nombre', 'estado', 'nombre_pc', 'desc_corta', 'meta_desc', 'modalidad', 'nivel', 'creditos', 'horas', 'requisitos', 'moneda', 'certificacion', 'tematica', 'area_sfia', 'metodologias', 'metadatos', 'competencias', 'capacidades', 'perfiles'];
- 
-// [id del campo, máximo de caracteres, texto del mensaje]
-const LIMITES_TEXTO = [['nombre_pc', 40, 'El nombre en Power Campus'], ['desc_corta', 250, 'La descripción corta'], ['meta_desc', 155, 'La meta descripción'], ['requisitos', 500, 'Los requisitos'], ['metadatos', 300, 'Los metadatos'], ['competencias', 800, 'Las competencias'], ['capacidades', 800, 'Las capacidades'], ['perfiles', 800, 'Los perfiles']];
- 
-// [id del campo en pantalla, nombre de la propiedad guardada en el curso]
-const CAMPOS_DEL_CURSO = [['codigo', 'codigo'], ['nombre', 'nombre'], ['estado', 'estado'], ['nombre_pc', 'nombrePowerCampus'], ['desc_corta', 'descripcionCorta'], ['meta_desc', 'metaDescripcion'], ['modalidad', 'modalidad'], ['nivel', 'nivel'], ['creditos', 'creditos'], ['horas', 'horas'], ['requisitos', 'requisitos'], ['moneda', 'moneda'], ['certificacion', 'certificacion'], ['tematica', 'tematica'], ['area_sfia', 'areaSfia'], ['metadatos', 'metadatos'], ['competencias', 'competencias'], ['capacidades', 'capacidades'], ['perfiles', 'perfiles']];
- 
+const CAMPOS_CON_ERROR = [
+    'escuela', 'carrera', 'programa', 'periodo_ecommerce',
+    'codigo', 'nombre', 'estado', 'nombre_pc',
+    'descripcion', 'desc_corta', 'desc_larga', 'meta_desc',
+    'modalidad', 'nivel', 'creditos', 'horas',
+    'horas_extraclase', 'requisitos', 'requisitos_deseables',
+    'moneda', 'casa_certificadora', 'certificacion',
+    'tematica', 'area_sfia', 'metodologias',
+    'descripcion_metodologia', 'palabras_clave', 'metadatos',
+    'competencias', 'capacidades', 'perfiles', 'perfil_salida'
+];
+
+const LIMITES_TEXTO = [
+    ['nombre_pc', 40, 'El nombre en Power Campus'],
+    ['descripcion', 200, 'La descripción del curso'],
+    ['desc_corta', 250, 'La descripción corta'],
+    ['meta_desc', 155, 'La meta descripción'],
+    ['requisitos', 500, 'Los requisitos indispensables'],
+    ['requisitos_deseables', 500, 'Los requisitos deseables'],
+    ['metadatos', 300, 'Los metadatos'],
+    ['competencias', 800, 'Las competencias'],
+    ['capacidades', 800, 'Las capacidades'],
+    ['perfiles', 800, 'El perfil de ingreso'],
+    ['perfil_salida', 800, 'El perfil de salida']
+];
+
+const CAMPOS_DEL_CURSO = [
+    ['programa', 'programa'],
+    ['periodo_ecommerce', 'periodoEcommerce'],
+    ['codigo', 'codigo'],
+    ['nombre', 'nombre'],
+    ['estado', 'estado'],
+    ['nombre_pc', 'nombrePowerCampus'],
+    ['descripcion', 'descripcion'],
+    ['desc_corta', 'descripcionCorta'],
+    ['desc_larga', 'descripcionLarga'],
+    ['meta_desc', 'metaDescripcion'],
+    ['modalidad', 'modalidad'],
+    ['nivel', 'nivel'],
+    ['creditos', 'creditos'],
+    ['horas', 'horas'],
+    ['horas_extraclase', 'horasExtraclase'],
+    ['requisitos', 'requisitosIndispensables'],
+    ['requisitos_deseables', 'requisitosDeseables'],
+    ['moneda', 'moneda'],
+    ['casa_certificadora', 'casaCertificadora'],
+    ['certificacion', 'certificacion'],
+    ['tematica', 'tematica'],
+    ['area_sfia', 'areaSfia'],
+    ['descripcion_metodologia', 'descripcionMetodologia'],
+    ['palabras_clave', 'palabrasClave'],
+    ['metadatos', 'metadatos'],
+    ['competencias', 'competencias'],
+    ['capacidades', 'capacidades'],
+    ['perfiles', 'perfilIngreso'],
+    ['perfil_salida', 'perfilSalida']
+];
 // Datos obtenidos desde la API.
 let catalogos;
 let cursos = [];
@@ -132,7 +180,24 @@ function cargarCursoEnFormulario(curso) {
     selectEscuela.value = curso.escuela;
     actualizarCarreras();
     selectCarrera.value = curso.carrera;
-    CAMPOS_DEL_CURSO.forEach(par => { document.getElementById(par[0]).value = curso[par[1]]; });
+    CAMPOS_DEL_CURSO.forEach(par => {
+
+    let valor = curso[par[1]];
+
+    if (par[0] === 'requisitos') {
+        valor = curso.requisitosIndispensables ?? curso.requisitos;
+    }
+
+    if (par[0] === 'perfiles') {
+        valor = curso.perfilIngreso ?? curso.perfiles;
+    }
+
+    if (Array.isArray(valor)) {
+        valor = valor.join(', ');
+    }
+
+    document.getElementById(par[0]).value = valor ?? '';
+});
     document.querySelectorAll('#lista_metodologias input').forEach(casilla => { casilla.checked = (curso.metodologias || []).includes(casilla.value); });
  
     casillaGenerarCodigo.checked = curso.generarCodigo;
@@ -222,10 +287,63 @@ function mostrarErrores(errores) {
 /* ---------- Lectura y validación ---------- */
  
 function leerDatos() {
+
     const valor = id => document.getElementById(id).value.trim();
-    const metodologias = Array.from(document.querySelectorAll('#lista_metodologias input:checked')).map(casilla => casilla.value);
- 
-    return { escuela: valor('escuela'), carrera: valor('carrera'), codigo: valor('codigo').toUpperCase(), generarCodigo: casillaGenerarCodigo.checked, nombre: valor('nombre'), estado: valor('estado'), nombrePowerCampus: valor('nombre_pc'), descripcionCorta: valor('desc_corta'), metaDescripcion: valor('meta_desc'), modalidad: valor('modalidad'), nivel: valor('nivel'), creditos: valor('creditos'), horas: valor('horas'), requisitos: valor('requisitos'), moneda: valor('moneda'), certificacion: valor('certificacion'), tematica: valor('tematica'), areaSfia: valor('area_sfia'), metodologias: metodologias, metadatos: valor('metadatos'), competencias: valor('competencias'), capacidades: valor('capacidades'), perfiles: valor('perfiles') };
+
+    const metodologias = Array.from(
+        document.querySelectorAll('#lista_metodologias input:checked')
+    ).map(casilla => casilla.value);
+
+    const palabrasClave = valor('palabras_clave')
+        .split(',')
+        .map(palabra => palabra.trim())
+        .filter(palabra => palabra !== '');
+
+    return {
+        escuela: valor('escuela'),
+        carrera: valor('carrera'),
+        programa: valor('programa'),
+        periodoEcommerce: valor('periodo_ecommerce'),
+        codigo: valor('codigo').toUpperCase(),
+        generarCodigo: casillaGenerarCodigo.checked,
+        nombre: valor('nombre'),
+        estado: valor('estado'),
+        nombrePowerCampus: valor('nombre_pc'),
+
+        descripcion: valor('descripcion'),
+        descripcionCorta: valor('desc_corta'),
+        descripcionLarga: valor('desc_larga'),
+        metaDescripcion: valor('meta_desc'),
+
+        modalidad: valor('modalidad'),
+        nivel: valor('nivel'),
+        creditos: valor('creditos'),
+        horas: valor('horas'),
+        horasExtraclase: valor('horas_extraclase'),
+
+        requisitos: valor('requisitos'),
+        requisitosIndispensables: valor('requisitos'),
+        requisitosDeseables: valor('requisitos_deseables'),
+
+        moneda: valor('moneda'),
+        casaCertificadora: valor('casa_certificadora'),
+        certificacion: valor('certificacion'),
+
+        tematica: valor('tematica'),
+        areaSfia: valor('area_sfia'),
+        metodologias: metodologias,
+        descripcionMetodologia: valor('descripcion_metodologia'),
+
+        palabrasClave: palabrasClave,
+        metadatos: valor('metadatos'),
+
+        competencias: valor('competencias'),
+        capacidades: valor('capacidades'),
+
+        perfiles: valor('perfiles'),
+        perfilIngreso: valor('perfiles'),
+        perfilSalida: valor('perfil_salida')
+    };
 }
  
 function enteroEnRango(texto, minimo, maximo) {
@@ -291,11 +409,17 @@ function validar(datos) {
         agregarError('creditos', 'Los créditos deben ser un número entero entre 1 y 30.');
     }
  
-    if (datos.horas === '') {
-        agregarError('horas', 'Ingrese las horas del curso.');
-    } else if (!enteroEnRango(datos.horas, 1, 1000)) {
-        agregarError('horas', 'Las horas deben ser un número entero entre 1 y 1000.');
+    if (datos.horasExtraclase !== '') {
+
+    const horasExtraclase = Number(datos.horasExtraclase);
+
+    if (!Number.isInteger(horasExtraclase) || horasExtraclase < 0) {
+        agregarError(
+            'horas_extraclase',
+            'Las horas extraclase deben ser un número entero mayor o igual a 0.'
+        );
     }
+}
  
     LIMITES_TEXTO.forEach(function (limite) {
         const texto = document.getElementById(limite[0]).value.trim();
@@ -334,41 +458,23 @@ async function guardarCurso(evento) {
     }
 
     const cursoNuevo = {
-        ...datos,
-        codigo: datos.generarCodigo ? '' : datos.codigo,
-        creditos: datos.creditos === '' ? '' : Number(datos.creditos),
-        horas: datos.horas === '' ? '' : Number(datos.horas)
-    };
+    ...datos,
 
-    try {
-        let resultado;
+    codigo: datos.generarCodigo ? '' : datos.codigo,
 
-        // Registrar un curso nuevo.
-        if (cursoEditando === null) {
+    creditos: datos.creditos === ''
+        ? undefined
+        : Number(datos.creditos),
 
-            resultado = await pedirApi(
-                'POST', '/cursos', cursoNuevo
-            );
+    horas: datos.horas === ''
+        ? undefined
+        : Number(datos.horas),
 
-        } else {
+    horasExtraclase: datos.horasExtraclase === ''
+        ? undefined
+        : Number(datos.horasExtraclase)
+};
 
-            // Modificar un curso existente.
-            resultado = await pedirApi(
-                'PUT', `/cursos/${cursoEditando._id}`, cursoNuevo
-            );
-        }
-
-        mostrarMensaje(resultado.mensaje, 'exito');
-
-        window.location.href = 'cursos.html?' +
-            (cursoEditando === null ? 'registrado=1' : 'modificado=1');
-
-    } catch (error) {
-        document.getElementById('error_formulario').textContent =
-            error.message;
-
-        mostrarMensaje(error.message, 'error');
-    }
 }
  
 /* ---------- Eventos ---------- */
@@ -398,8 +504,11 @@ async function inicializar() {
         cargarListas();
         iniciarModoModificar();
 
+        activarContador('nombre', 'contador_nombre', 100);
         activarContador('nombre_pc', 'contador_nombre_pc', 40);
+        activarContador('descripcion', 'contador_descripcion', 200);
         activarContador('desc_corta', 'contador_desc_corta', 250);
+        activarContador('desc_larga', 'contador_desc_larga', 300);
         activarContador('meta_desc', 'contador_meta_desc', 155);
 
         selectEscuela.disabled = false;

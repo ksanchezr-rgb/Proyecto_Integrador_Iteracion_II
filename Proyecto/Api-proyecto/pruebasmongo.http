@@ -144,3 +144,9 @@ Content-Type: application/json
     "nombre": "Bases de datos",
     "estado": "Borrador"
 }
+
+### ESCUELAS - Listar todas las escuelas
+GET http://localhost:4000/api/escuelas
+
+###
+GET http://localhost:4000/api/escuelas/6b0e305675cc9e1e4d7b6413

@@ -31,20 +31,25 @@ function manejarErrores(error, req, res, next) {
 
     // 4. Valores duplicados.
     if (error.code === 11000) {
-        const campo = Object.keys(error.keyValue)[0];
+    const campo = Object.keys(error.keyValue)[0];
 
-        let mensaje = 'Ese valor ya está registrado';
+    let mensaje = 'Ese valor ya está registrado';
 
-        if (campo === 'codigo' && req.baseUrl === '/api/escuelas') {
+    if (campo === 'codigo') {
+
+        if (req.originalUrl.startsWith('/api/escuelas')) {
             mensaje = 'Ya existe una escuela con ese código';
-        } else if (campo === 'codigo' && req.originalUrl.startsWith('/api/escuelas')) {
-            mensaje = 'Ya existe una escuela con ese código';
-        } else if (campo === 'codigo') {
+
+        } else if (req.originalUrl.startsWith('/api/carreras')) {
+            mensaje = 'Ya existe una carrera con ese código';
+
+        } else {
             mensaje = 'Ya existe un registro con ese código';
         }
-
-        return res.status(409).json({ mensaje });
     }
+
+    return res.status(409).json({ mensaje });
+}
 
     // 5. Cualquier otro error.
     console.error(error);

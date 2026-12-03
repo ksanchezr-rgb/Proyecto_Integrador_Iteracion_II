@@ -44,3 +44,50 @@ Content-Type: application/json
     "nombre": "Otra escuela",
     "director": "María López"
 }
+
+### CARRERAS - Registrar correctamente
+POST http://localhost:4000/api/carreras
+Content-Type: application/json
+
+{
+    "codigo": "CAR-900",
+    "nombre": "Ingeniería de Software",
+    "escuela": "Escuela de Tecnología"
+}
+
+### CARRERAS - Registrar sin código
+POST http://localhost:4000/api/carreras
+Content-Type: application/json
+
+{
+    "nombre": "Ingeniería de Software",
+    "escuela": "Escuela de Tecnología"
+}
+
+### CARRERAS - Registrar sin nombre
+POST http://localhost:4000/api/carreras
+Content-Type: application/json
+
+{
+    "codigo": "CAR-901",
+    "escuela": "Escuela de Tecnología"
+}
+
+### CARRERAS - Registrar sin escuela
+POST http://localhost:4000/api/carreras
+Content-Type: application/json
+
+{
+    "codigo": "CAR-902",
+    "nombre": "Ingeniería de Software"
+}
+
+### CARRERAS - Registrar código repetido
+POST http://localhost:4000/api/carreras
+Content-Type: application/json
+
+{
+    "codigo": "CAR-900",
+    "nombre": "Ingeniería Industrial",
+    "escuela": "Escuela de Ingeniería"
+}

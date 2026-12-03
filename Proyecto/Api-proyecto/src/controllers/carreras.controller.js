@@ -1,6 +1,5 @@
 // carreras.controller.js: recibe las peticiones de carreras.
-
-const crypto = require('crypto');
+const Carrera = require('../models/Carrera');
 const carreras = require('../data/carreras');
 
 // Mensajes para los campos obligatorios.
@@ -55,38 +54,20 @@ function obtener(req, res) {
 }
 
  // POST /api/carreras
-function crear(req, res) {
-  const error = validar(req.body);
+async function crear(req, res) {
 
-  if (error) {
-    return res.status(400).json({ mensaje: error });
-  }
+    const { codigo, nombre, escuela } = req.body;
 
-  const { codigo, nombre, escuela } = req.body;
-
-  // Comprueba que no exista otra carrera con el mismo código.
-  if (carreras.some((carrera) => carrera.codigo === codigo)) {
-    return res.status(409).json({
-      mensaje: 'Ya existe una carrera con ese código'
+    const carrera = await Carrera.create({
+        codigo,
+        nombre,
+        escuela
     });
-  }
 
-  // Crea la nueva carrera.
-  const carrera = {
-    _id: crypto.randomUUID(),
-    codigo,
-    nombre,
-    escuela
-  };
-
-  // Guarda la carrera temporalmente.
-  carreras.push(carrera);
-
-  // Responde que el registro fue exitoso.
-  res.status(201).json({
-    mensaje: 'Carrera registrada',
-    carrera
-  });
+    res.status(201).json({
+        mensaje: 'Carrera registrada',
+        carrera
+    });
 }
 
 // PUT /api/carreras/:id

@@ -1,5 +1,19 @@
 
 @api = http://localhost:4000/api
+### Iniciar sesión como administrador
+POST {{api}}/sesion
+Content-Type: application/json
+
+{
+    "correo": "admin@ucenfotec.ac.cr",
+    "contrasena": "Admin123"
+}
+
+### Comprobar sesión activa
+GET {{api}}/sesion
+@sfia = {{api}}/area-sfia
+
+@api = http://localhost:4000/api
 
 ### Prueba 1: Consultar escuelas
 GET {{api}}/escuelas
@@ -35,12 +49,20 @@ GET {{api}}
 ### PRUEBA 2: Verificar una ruta inexistente
 GET {{api}}/no-existe
 
+
 ### PRUEBA 3: Enviar un JSON incorrecto
 POST {{api}}
 Content-Type: application/json
 
 ### Registrar metodología
 POST http://localhost:4000/api/metodologias
+
+# ==================== ESCUELAS ====================
+
+### Registrar — 201
+# @name crear_escuela
+POST {{api}}/escuelas
+
 Content-Type: application/json
 
 {
@@ -89,7 +111,462 @@ GET {{api}}/certificaciones
 ### Obtener certificación inexistente (404)
 GET {{api}}/certificaciones/999
 
+
 ### Listar usuarios
+
+### Actualizar conservando código o identidad — 200
+PUT {{api}}/certificaciones/{{crear_certificacion.response.body.$.certificacion._id}}
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "Certificación de prueba actualizado",
+    "descripcion": "Certificación de prueba"
+}
+
+### Actualizar sin nombre — 400
+PUT {{api}}/certificaciones/{{crear_certificacion.response.body.$.certificacion._id}}
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "",
+    "descripcion": "Certificación de prueba"
+}
+
+### Actualizar inexistente — 404
+PUT {{api}}/certificaciones/999
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "Certificación de prueba actualizado",
+    "descripcion": "Certificación de prueba"
+}
+
+### Comprobar actualización — 200
+GET {{api}}/certificaciones/{{crear_certificacion.response.body.$.certificacion._id}}
+
+### Registrar segundo elemento para probar conflicto — 201
+# @name crear_certificacion
+POST {{api}}/certificaciones
+Content-Type: application/json
+
+{
+    "codigo": "9902",
+    "nombre": "Certificación de prueba alternativo",
+    "descripcion": "Certificación de prueba"
+}
+
+### Actualizar usando código o identidad de otro — 409
+PUT {{api}}/certificaciones/{{crear_certificacion.response.body.$.certificacion._id}}
+Content-Type: application/json
+
+{
+    "codigo": "9902",
+    "nombre": "Certificación de prueba alternativo",
+    "descripcion": "Certificación de prueba"
+}
+
+
+# ==================== AREA-SFIA ====================
+
+### Registrar — 201
+# @name crear_area
+POST {{sfia}}
+Content-Type: application/json
+
+{
+    "codigo": "SFIA-901",
+    "nombre": "Desarrollo de software",
+    "descripcion": "Área de prueba"
+}
+
+### Registrar sin nombre — 400
+POST {{sfia}}
+Content-Type: application/json
+
+{
+    "codigo": "SFIA-901",
+    "nombre": "",
+    "descripcion": "Área de prueba"
+}
+
+### Registrar duplicado — 409
+POST {{sfia}}
+Content-Type: application/json
+
+{
+    "codigo": "SFIA-901",
+    "nombre": "Desarrollo de software",
+    "descripcion": "Área de prueba"
+}
+
+### Listar — 200
+GET {{sfia}}
+
+### Obtener por ID — 200
+GET {{sfia}}/{{crear_area.response.body.$.area._id}}
+
+### Obtener inexistente — 404
+GET {{sfia}}/999
+
+### Actualizar conservando código o identidad — 200
+PUT {{sfia}}/{{crear_area.response.body.$.area._id}}
+Content-Type: application/json
+
+{
+    "codigo": "SFIA-901",
+    "nombre": "Desarrollo de software actualizado",
+    "descripcion": "Área de prueba"
+}
+
+### Actualizar sin nombre — 400
+PUT {{sfia}}/{{crear_area.response.body.$.area._id}}
+Content-Type: application/json
+
+{
+    "codigo": "SFIA-901",
+    "nombre": "",
+    "descripcion": "Área de prueba"
+}
+
+### Actualizar inexistente — 404
+PUT {{sfia}}/999
+Content-Type: application/json
+
+{
+    "codigo": "SFIA-901",
+    "nombre": "Desarrollo de software actualizado",
+    "descripcion": "Área de prueba"
+}
+
+### Comprobar actualización — 200
+GET {{sfia}}/{{crear_area.response.body.$.area._id}}
+
+### Registrar segundo elemento para probar conflicto — 201
+# @name crear_otro_area
+POST {{sfia}}
+Content-Type: application/json
+
+{
+    "codigo": "SFIA-902",
+    "nombre": "Desarrollo de software alternativo",
+    "descripcion": "Área de prueba"
+}
+
+### Actualizar usando código o identidad de otro — 409
+PUT {{sfia}}/{{crear_area.response.body.$.area._id}}
+Content-Type: application/json
+
+{
+    "codigo": "SFIA-902",
+    "nombre": "Desarrollo de software alternativo",
+    "descripcion": "Área de prueba"
+}
+
+
+# ==================== TEMATICAS ====================
+
+### Registrar — 201
+# @name crear_tematica
+POST {{api}}/tematicas
+Content-Type: application/json
+
+{
+    "codigo": "TEM-901",
+    "nombre": "Programación",
+    "descripcion": "Temática de prueba"
+}
+
+### Registrar sin nombre — 400
+POST {{api}}/tematicas
+Content-Type: application/json
+
+{
+    "codigo": "TEM-901",
+    "nombre": "",
+    "descripcion": "Temática de prueba"
+}
+
+### Registrar duplicado — 409
+POST {{api}}/tematicas
+Content-Type: application/json
+
+{
+    "codigo": "TEM-901",
+    "nombre": "Programación",
+    "descripcion": "Temática de prueba"
+}
+
+### Listar — 200
+GET {{api}}/tematicas
+
+### Obtener por ID — 200
+GET {{api}}/tematicas/{{crear_tematica.response.body.$.tematica._id}}
+
+### Obtener inexistente — 404
+GET {{api}}/tematicas/999
+
+### Actualizar conservando código o identidad — 200
+PUT {{api}}/tematicas/{{crear_tematica.response.body.$.tematica._id}}
+Content-Type: application/json
+
+{
+    "codigo": "TEM-901",
+    "nombre": "Programación actualizado",
+    "descripcion": "Temática de prueba"
+}
+
+### Actualizar sin nombre — 400
+PUT {{api}}/tematicas/{{crear_tematica.response.body.$.tematica._id}}
+Content-Type: application/json
+
+{
+    "codigo": "TEM-901",
+    "nombre": "",
+    "descripcion": "Temática de prueba"
+}
+
+### Actualizar inexistente — 404
+PUT {{api}}/tematicas/999
+Content-Type: application/json
+
+{
+    "codigo": "TEM-901",
+    "nombre": "Programación actualizado",
+    "descripcion": "Temática de prueba"
+}
+
+### Comprobar actualización — 200
+GET {{api}}/tematicas/{{crear_tematica.response.body.$.tematica._id}}
+
+### Registrar segundo elemento para probar conflicto — 201
+# @name crear_otro_tematica
+POST {{api}}/tematicas
+Content-Type: application/json
+
+{
+    "codigo": "TEM-902",
+    "nombre": "Programación alternativo",
+    "descripcion": "Temática de prueba"
+}
+
+### Actualizar usando código o identidad de otro — 409
+PUT {{api}}/tematicas/{{crear_tematica.response.body.$.tematica._id}}
+Content-Type: application/json
+
+{
+    "codigo": "TEM-902",
+    "nombre": "Programación alternativo",
+    "descripcion": "Temática de prueba"
+}
+
+
+# ==================== NIVELES ====================
+
+### Registrar — 201
+# @name crear_nivel
+POST {{api}}/niveles
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "Nivel de prueba",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+### Registrar sin nombre — 400
+POST {{api}}/niveles
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+### Registrar duplicado — 409
+POST {{api}}/niveles
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "Nivel de prueba",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+### Código no numérico — 400
+POST {{api}}/niveles
+Content-Type: application/json
+
+{
+    "codigo": "ABC",
+    "nombre": "Nivel de prueba",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+### Complejidad inválida — 400
+POST {{api}}/niveles
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "Nivel de prueba",
+    "descripcion": "Nivel de prueba",
+    "nivel": "No válido"
+}
+
+### Listar — 200
+GET {{api}}/niveles
+
+### Obtener por ID — 200
+GET {{api}}/niveles/{{crear_nivel.response.body.$.nivel._id}}
+
+### Obtener inexistente — 404
+GET {{api}}/niveles/999
+
+### Actualizar conservando código o identidad — 200
+PUT {{api}}/niveles/{{crear_nivel.response.body.$.nivel._id}}
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "Nivel de prueba actualizado",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+### Actualizar sin nombre — 400
+PUT {{api}}/niveles/{{crear_nivel.response.body.$.nivel._id}}
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+### Actualizar inexistente — 404
+PUT {{api}}/niveles/999
+Content-Type: application/json
+
+{
+    "codigo": "9901",
+    "nombre": "Nivel de prueba actualizado",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+### Comprobar actualización — 200
+GET {{api}}/niveles/{{crear_nivel.response.body.$.nivel._id}}
+
+### Registrar segundo elemento para probar conflicto — 201
+# @name crear_otro_nivel
+POST {{api}}/niveles
+Content-Type: application/json
+
+{
+    "codigo": "9902",
+    "nombre": "Nivel de prueba alternativo",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+### Actualizar usando código o identidad de otro — 409
+PUT {{api}}/niveles/{{crear_nivel.response.body.$.nivel._id}}
+Content-Type: application/json
+
+{
+    "codigo": "9902",
+    "nombre": "Nivel de prueba alternativo",
+    "descripcion": "Nivel de prueba",
+    "nivel": "Básico"
+}
+
+
+# ==================== USUARIOS ====================
+
+### Registrar — 201
+# @name crear_usuario
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+    "nombre": "Persona",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Ejemplo",
+    "identificacion": "999000901",
+    "correo": "crud901@example.com",
+    "telefono": "80000001",
+    "contrasena": "Prueba901A",
+    "fechaNacimiento": "2000-01-01",
+    "edadCalculada": "26",
+    "sexo": "Femenino",
+    "imagenPerfil": "avatar_default.png"
+}
+
+### Registrar sin nombre — 400
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+    "nombre": "",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Ejemplo",
+    "identificacion": "999000901",
+    "correo": "crud901@example.com",
+    "telefono": "80000001",
+    "contrasena": "Prueba901A",
+    "fechaNacimiento": "2000-01-01",
+    "edadCalculada": "26",
+    "sexo": "Femenino",
+    "imagenPerfil": "avatar_default.png"
+}
+
+### Registrar duplicado — 409
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+    "nombre": "Persona",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Ejemplo",
+    "identificacion": "999000901",
+    "correo": "crud901@example.com",
+    "telefono": "80000001",
+    "contrasena": "Prueba901A",
+    "fechaNacimiento": "2000-01-01",
+    "edadCalculada": "26",
+    "sexo": "Femenino",
+    "imagenPerfil": "avatar_default.png"
+}
+
+### Correo inválido — 400
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+    "nombre": "Persona",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Ejemplo",
+    "identificacion": "999000901",
+    "correo": "incorrecto",
+    "telefono": "80000001",
+    "contrasena": "Prueba901A",
+    "fechaNacimiento": "2000-01-01",
+    "edadCalculada": "26",
+    "sexo": "Femenino",
+    "imagenPerfil": "avatar_default.png"
+}
+
+### Listar — 200
+
 GET {{api}}/usuarios
 
 ### Filtrar usuarios por sexo

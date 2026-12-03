@@ -174,3 +174,15 @@ GET http://localhost:4000/api/cursos/000000000000000000000000
 
 ### CURSOS - ID inválido
 GET http://localhost:4000/api/cursos/abc
+
+### ESCUELAS - Obtener escuela actualizada
+GET http://localhost:4000/api/escuelas/ID
+### ESCUELAS - Actualizar con nombre vacío
+PUT http://localhost:4000/api/escuelas/ID
+Content-Type: application/json
+
+{
+    "codigo": "ESC-900",
+    "nombre": "",
+    "director": "María López"
+}

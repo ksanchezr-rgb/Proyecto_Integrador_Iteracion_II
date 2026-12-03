@@ -69,36 +69,21 @@ async function crear(req, res) {
 }
 
 // PUT /api/carreras/:id
-function actualizar(req, res) {
-    const carrera = buscar(req.params.id);
+async function actualizar(req, res) {
+
+    const { codigo, nombre, escuela } = req.body;
+
+    const carrera = await Carrera.findByIdAndUpdate(
+        req.params.id,
+        { codigo, nombre, escuela },
+        { returnDocument: 'after', runValidators: true }
+    );
 
     if (!carrera) {
         return res.status(404).json({
             mensaje: 'La carrera no existe'
         });
     }
-
-    const error = validar(req.body);
-
-    if (error) {
-        return res.status(400).json({ mensaje: error });
-    }
-
-    const { codigo, nombre, escuela } = req.body;
-
-    const repetido = carreras.some(
-        (otra) => otra.codigo === codigo && otra._id !== carrera._id
-    );
-
-    if (repetido) {
-        return res.status(409).json({
-            mensaje: 'Ya existe una carrera con ese código'
-        });
-    }
-
-    carrera.codigo = codigo;
-    carrera.nombre = nombre;
-    carrera.escuela = escuela;
 
     res.json({
         mensaje: 'Carrera actualizada',

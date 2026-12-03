@@ -11,6 +11,7 @@ const sesionRoutes = require('./routes/sesion.routes');
 const areaSfiaRoutes = require('./routes/area_sfia.routes');
 const tematicasRoutes = require('./routes/tematicas.routes');
 const nivelesRoutes = require('./routes/niveles.routes');
+const nivelesRoutes = require('./routes/estado.routes');
 const escuelasRoutes = require('./routes/escuelas.routes');
 const cursosRoutes = require('./routes/cursos.routes');
 

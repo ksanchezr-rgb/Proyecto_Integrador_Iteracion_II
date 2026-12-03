@@ -78,19 +78,17 @@ function buscar(id) {
 }
 
 // GET /api/cursos
-function listar(req, res) {
-    const { estado } = req.query;
+async function listar(req, res) {
 
-    const resultado = estado
-        ? cursos.filter((curso) => curso.estado === estado)
-        : cursos;
+    const cursos = await Curso.find({}).sort({ nombre: 1 });
 
-    res.json(resultado);
+    res.json(cursos);
 }
 
 // GET /api/cursos/:id
-function obtener(req, res) {
-    const curso = buscar(req.params.id);
+async function obtener(req, res) {
+
+    const curso = await Curso.findById(req.params.id);
 
     if (!curso) {
         return res.status(404).json({

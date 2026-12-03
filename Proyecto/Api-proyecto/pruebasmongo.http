@@ -150,3 +150,27 @@ GET http://localhost:4000/api/escuelas
 
 ###
 GET http://localhost:4000/api/escuelas/6b0e305675cc9e1e4d7b6413
+
+### CARRERAS - Listar todas
+GET http://localhost:4000/api/carreras
+
+### CARRERAS - Obtener por ID
+GET http://localhost:4000/api/carreras/6b0e305675cc9e1e4d7b6416
+
+### CARRERAS - ID inexistente
+GET http://localhost:4000/api/carreras/000000000000000000000000
+
+### CARRERAS - ID inválido
+GET http://localhost:4000/api/carreras/abc
+
+### CURSOS - Listar todos
+GET http://localhost:4000/api/cursos
+
+### CURSOS - Obtener por ID
+GET http://localhost:4000/api/cursos/6b10c6e534d150d2547f31f0
+
+### CURSOS - ID inexistente
+GET http://localhost:4000/api/cursos/000000000000000000000000
+
+### CURSOS - ID inválido
+GET http://localhost:4000/api/cursos/abc

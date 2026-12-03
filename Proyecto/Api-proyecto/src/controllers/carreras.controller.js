@@ -30,19 +30,17 @@ function buscar(id) {
 }
 
 // GET /api/carreras
-function listar(req, res) {
-    const { escuela } = req.query;
+async function listar(req, res) {
 
-    const resultado = escuela
-        ? carreras.filter((carrera) => carrera.escuela === escuela)
-        : carreras;
+    const carreras = await Carrera.find({}).sort({ nombre: 1 });
 
-    res.json(resultado);
+    res.json(carreras);
 }
 
 // GET /api/carreras/:id
-function obtener(req, res) {
-    const carrera = buscar(req.params.id);
+async function obtener(req, res) {
+
+    const carrera = await Carrera.findById(req.params.id);
 
     if (!carrera) {
         return res.status(404).json({

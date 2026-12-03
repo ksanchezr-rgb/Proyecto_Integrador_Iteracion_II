@@ -43,6 +43,9 @@ function manejarErrores(error, req, res, next) {
         } else if (req.originalUrl.startsWith('/api/carreras')) {
             mensaje = 'Ya existe una carrera con ese código';
 
+        } else if (req.originalUrl.startsWith('/api/cursos')) {
+            mensaje = 'Ya existe un curso con ese código';
+
         } else {
             mensaje = 'Ya existe un registro con ese código';
         }

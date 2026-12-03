@@ -62,6 +62,16 @@
                         <select class="form-select entrada" id="carrera"></select>
                         <span class="text-danger small error" id="error_carrera"></span>
                     </div>
+
+                    <div class="campo">
+                        <label class="form-label fw-bold small text-uppercase etiqueta" for="programa">PROGRAMA</label>
+                        <input type="text" class="form-control entrada" id="programa">
+                    </div>
+
+                    <div class="campo">
+                        <label class="form-label fw-bold small text-uppercase etiqueta" for="periodo_ecommerce">PERIODO E-COMMERCE</label>
+                        <input type="text" class="form-control entrada" id="periodo_ecommerce">
+                    </div>
  
                     <div class="campo">
                         <label class="form-label fw-bold small text-uppercase etiqueta" for="codigo">CÓDIGO DEL CURSO *</label>
@@ -76,6 +86,7 @@
                     <div class="campo">
                         <label class="form-label fw-bold small text-uppercase etiqueta" for="nombre">NOMBRE DEL CURSO *</label>
                         <input type="text" class="form-control entrada" id="nombre" placeholder="Nombre completo del curso" maxlength="100" autocomplete="off">
+                        <div class="contador" id="contador_nombre">0 / 100</div>
                         <span class="text-danger small error" id="error_nombre"></span>
                     </div>
  
@@ -95,12 +106,25 @@
  
                 <fieldset class="grupo">
                     <legend>Descripción</legend>
+
+                    <div class="campo campo_completo">
+                        <label class="form-label fw-bold small text-uppercase etiqueta" for="descripcion">DESCRIPCIÓN DEL CURSO</label>
+                        <textarea class="form-control entrada" id="descripcion" rows="3" maxlength="200"></textarea>
+                        <div class="contador" id="contador_descripcion">0 / 200</div>
+                        <span class="text-danger small error" id="error_descripcion"></span>
+                    </div>
  
                     <div class="campo campo_completo">
                         <label class="form-label fw-bold small text-uppercase etiqueta" for="desc_corta">DESCRIPCIÓN CORTA</label>
-                        <textarea class="form-control entrada" id="desc_corta" rows="3" maxlength="250"></textarea>
-                        <div class="contador" id="contador_desc_corta">0 / 250</div>
+                        <textarea class="form-control entrada" id="desc_corta" rows="3" maxlength="150"></textarea>
+                        <div class="contador" id="contador_desc_corta">0 / 150</div>
                         <span class="text-danger small error" id="error_desc_corta"></span>
+                    </div>
+
+                    <div class="campo campo_completo">
+                        <label class="form-label fw-bold small text-uppercase etiqueta" for="desc_larga">DESCRIPCIÓN LARGA</label>
+                        <textarea class="form-control entrada" id="desc_larga" rows="5" maxlength="300"></textarea>
+                        <div class="contador" id="contador_desc_larga">0 / 300</div>
                     </div>
  
                     <div class="campo campo_completo">
@@ -137,11 +161,22 @@
                         <input type="number" class="form-control entrada" id="horas" min="1" max="1000" step="1" placeholder="Ej. 48">
                         <span class="text-danger small error" id="error_horas"></span>
                     </div>
+
+                    <div class="campo">
+                        <label class="form-label fw-bold small text-uppercase etiqueta" for="horas_extraclase">HORAS EXTRACLASE</label>
+                        <input type="number" class="form-control entrada" id="horas_extraclase" min="0" step="1">
+                        <span class="text-danger small error" id="error_horas_extraclase"></span>
+                    </div>
  
                     <div class="campo campo_completo">
-                        <label class="form-label fw-bold small text-uppercase etiqueta" for="requisitos">REQUISITOS</label>
+                        <label class="form-label fw-bold small text-uppercase etiqueta" for="requisitos">REQUISITOS INDISPENSABLES</label>
                         <textarea class="form-control entrada" id="requisitos" rows="3" maxlength="500" placeholder="Cursos previos o conocimientos necesarios"></textarea>
                         <span class="text-danger small error" id="error_requisitos"></span>
+                    </div>
+
+                    <div class="campo campo_completo">
+                        <label class="form-label fw-bold small text-uppercase etiqueta" for="requisitos_deseables">REQUISITOS DESEABLES</label>
+                        <textarea class="form-control entrada" id="requisitos_deseables" rows="3" maxlength="500"></textarea>
                     </div>
                 </fieldset>
  
@@ -153,9 +188,14 @@
                         <select class="form-select entrada" id="moneda"></select>
                         <span class="text-danger small error" id="error_moneda"></span>
                     </div>
+
+                    <div class="campo">
+                        <label class="form-label fw-bold small text-uppercase etiqueta" for="casa_certificadora">CASA CERTIFICADORA</label>
+                        <input type="text" class="form-control entrada" id="casa_certificadora">
+                    </div>
  
                     <div class="campo">
-                        <label class="form-label fw-bold small text-uppercase etiqueta" for="certificacion">CASA CERTIFICADORA / CERTIFICACIÓN</label>
+                        <label class="form-label fw-bold small text-uppercase etiqueta" for="certificacion">CERTIFICACIÓN</label>
                         <select class="form-select entrada" id="certificacion"></select>
                         <span class="text-danger small error" id="error_certificacion"></span>
                     </div>
@@ -181,10 +221,20 @@
                         <div class="lista_checks" id="lista_metodologias" role="group" aria-labelledby="etiqueta_metodologias"></div>
                         <span class="text-danger small error" id="error_metodologias"></span>
                     </div>
+
+                    <div class="campo campo_completo">
+                        <label class="form-label fw-bold small text-uppercase etiqueta" for="descripcion_metodologia">DESCRIPCIÓN DE LA METODOLOGÍA</label>
+                        <textarea class="form-control entrada" id="descripcion_metodologia" rows="4"></textarea>
+                    </div>
+
+                    <div class="campo campo_completo">
+                        <label class="form-label fw-bold small text-uppercase etiqueta" for="palabras_clave">PALABRAS CLAVE</label>
+                        <input type="text" class="form-control entrada" id="palabras_clave" placeholder="Palabras clave separadas por coma">
+                    </div>
  
                     <div class="campo campo_completo">
                         <label class="form-label fw-bold small text-uppercase etiqueta" for="metadatos">METADATOS</label>
-                        <textarea class="form-control entrada" id="metadatos" rows="2" maxlength="300" placeholder="Palabras clave separadas por coma"></textarea>
+                        <textarea class="form-control entrada" id="metadatos" rows="2" maxlength="300" placeholder="Información adicional del curso"></textarea>
                         <span class="text-danger small error" id="error_metadatos"></span>
                     </div>
                 </fieldset>
@@ -205,9 +255,14 @@
                     </div>
  
                     <div class="campo campo_completo">
-                        <label class="form-label fw-bold small text-uppercase etiqueta" for="perfiles">PERFILES</label>
+                        <label class="form-label fw-bold small text-uppercase etiqueta" for="perfiles">PERFIL DE INGRESO</label>
                         <textarea class="form-control entrada" id="perfiles" rows="3" maxlength="800"></textarea>
                         <span class="text-danger small error" id="error_perfiles"></span>
+                    </div>
+
+                    <div class="campo campo_completo">
+                        <label class="form-label fw-bold small text-uppercase etiqueta" for="perfil_salida">PERFIL DE SALIDA</label>
+                        <textarea class="form-control entrada" id="perfil_salida" rows="3" maxlength="800"></textarea>
                     </div>
                 </fieldset>
 

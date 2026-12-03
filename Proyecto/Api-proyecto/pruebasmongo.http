@@ -91,3 +91,56 @@ Content-Type: application/json
     "nombre": "Ingeniería Industrial",
     "escuela": "Escuela de Ingeniería"
 }
+
+### CURSOS - Registrar curso completo
+POST http://localhost:4000/api/cursos
+Content-Type: application/json
+
+{
+    "escuela": "Escuela de Tecnología",
+    "carrera": "Ingeniería de Software",
+    "programa": "Programación",
+    "codigo": "CUR-900",
+    "generarCodigo": false,
+    "nombre": "Introducción a la programación",
+    "periodoEcommerce": "2027-I",
+    "estado": "Borrador",
+    "nombrePowerCampus": "Introducción a programación",
+    "descripcion": "Curso introductorio de programación.",
+    "descripcionCorta": "Aprendizaje de fundamentos de programación.",
+    "descripcionLarga": "El curso desarrolla habilidades para resolver problemas mediante algoritmos.",
+    "metaDescripcion": "Curso básico de programación",
+    "modalidad": "Virtual",
+    "nivel": "Básico",
+    "creditos": 3,
+    "horas": 48,
+    "horasExtraclase": 24,
+    "requisitos": "Ninguno",
+    "requisitosIndispensables": "Computadora",
+    "requisitosDeseables": "Conocimientos de lógica",
+    "moneda": "CRC",
+    "tematica": "Programación",
+    "areaSfia": "Desarrollo de software",
+    "metodologias": ["Aprendizaje práctico"],
+    "descripcionMetodologia": "Resolución de ejercicios prácticos",
+    "competencias": "Desarrollar soluciones informáticas",
+    "capacidades": "Diseñar algoritmos básicos",
+    "perfiles": "Estudiantes de tecnología",
+    "perfilIngreso": "Estudiantes principiantes",
+    "perfilSalida": "Estudiantes capaces de programar",
+    "casaCertificadora": "Cenfotec",
+    "certificacion": "Fundamentos de programación",
+    "palabrasClave": ["Programación", "Algoritmos"],
+    "metadatos": "Curso de tecnología"
+}
+
+### CURSOS - Registrar borrador
+POST http://localhost:4000/api/cursos
+Content-Type: application/json
+
+{
+    "codigo": "CUR-901",
+    "escuela": "Escuela de Tecnología",
+    "nombre": "Bases de datos",
+    "estado": "Borrador"
+}

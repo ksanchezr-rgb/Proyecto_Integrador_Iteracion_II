@@ -31,28 +31,29 @@ function manejarErrores(error, req, res, next) {
 
     // 4. Valores duplicados.
     if (error.code === 11000) {
-    const campo = Object.keys(error.keyValue)[0];
+        const campo = Object.keys(error.keyValue)[0];
+        const ruta = req.originalUrl || req.baseUrl || '';
 
-    let mensaje = 'Ese valor ya está registrado';
+        let mensaje = 'Ese valor ya está registrado';
 
-    if (campo === 'codigo') {
-
-        if (req.originalUrl.startsWith('/api/escuelas')) {
+        if (campo === 'codigo' && req.baseUrl === '/api/escuelas') {
             mensaje = 'Ya existe una escuela con ese código';
-
-        } else if (req.originalUrl.startsWith('/api/carreras')) {
-            mensaje = 'Ya existe una carrera con ese código';
-
-        } else if (req.originalUrl.startsWith('/api/cursos')) {
-            mensaje = 'Ya existe un curso con ese código';
-
-        } else {
+        } else if (campo === 'codigo' && req.originalUrl.startsWith('/api/escuelas')) {
+            mensaje = 'Ya existe una escuela con ese código';
+        } else if (campo === 'codigo' && ruta.includes('/api/certificaciones')) { 
+            mensaje = 'Ya existe una certificación con ese código'; 
+        } else if (campo === 'codigo' && ruta.includes('/api/metodologias')) { 
+            mensaje = 'Ya existe una metodología con ese código'; 
+        } else if (campo === 'codigo') {
             mensaje = 'Ya existe un registro con ese código';
+        } else if (campo === 'correo') { 
+            mensaje = 'Ya existe una cuenta registrada con ese correo'; 
+        } else if (campo === 'identificacion') { 
+            mensaje = 'Ya existe una cuenta registrada con esa identificación'; 
         }
-    }
 
-    return res.status(409).json({ mensaje });
-}
+        return res.status(409).json({ mensaje });
+    }
 
     // 5. Cualquier otro error.
     console.error(error);

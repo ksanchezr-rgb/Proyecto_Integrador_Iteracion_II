@@ -19,16 +19,6 @@ const certificacionSchema = new mongoose.Schema(
             required: [true, 'Falta la descripción'],
             trim: true
         },
-        proveedor: {
-            type: String,
-            trim: true,
-            default: ''
-        },
-        estado: {
-            type: String,
-            trim: true,
-            default: 'Activa'
-        }
     },
     { timestamps: true }
 );

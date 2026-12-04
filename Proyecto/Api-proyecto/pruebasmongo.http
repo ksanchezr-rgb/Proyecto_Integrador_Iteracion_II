@@ -174,3 +174,127 @@ GET http://localhost:4000/api/cursos/000000000000000000000000
 
 ### CURSOS - ID inválido
 GET http://localhost:4000/api/cursos/abc
+
+@api = http://localhost:4000/api
+
+### ==================== CERTIFICACIONES ====================
+### Registrar certificación válida
+# @name crear_cert
+POST {{api}}/certificaciones
+Content-Type: application/json
+
+{
+  "codigo": "6001",
+  "nombre": "AWS Cloud Practitioner",
+  "descripcion": "Certificación base en la nube"
+}
+
+### Certificación sin nombre (400)
+POST {{api}}/certificaciones
+Content-Type: application/json
+
+{
+  "codigo": "6001",
+  "descripcion": "Falta nombre"
+}
+
+### Certificación con código repetido (409)
+POST {{api}}/certificaciones
+Content-Type: application/json
+
+{
+  "codigo": "6001",
+  "nombre": "Otra certificación",
+  "descripcion": "Código duplicado"
+}
+
+### ID de certificación con formato inválido (400 con CastError / 404 en memoria)
+GET {{api}}/certificaciones/abc
+
+### ==================== METODOLOGÍAS ====================
+### Registrar metodología válida
+# @name crear_met
+POST {{api}}/metodologias
+Content-Type: application/json
+
+{
+  "codigo": "MET-001",
+  "nombre": "Aprendizaje Basado en Retos",
+  "descripcion": "Metodología enfocada en retos reales"
+}
+
+### Metodología sin descripción (400)
+POST {{api}}/metodologias
+Content-Type: application/json
+
+{
+  "codigo": "MET-002",
+  "nombre": "Scrum"
+}
+
+### Metodología con código repetido (409)
+POST {{api}}/metodologias
+Content-Type: application/json
+
+{
+  "codigo": "MET-001",
+  "nombre": "Repetida",
+  "descripcion": "Código duplicado"
+}
+
+### ID de metodología con formato inválido
+GET {{api}}/metodologias/abc
+
+### ==================== USUARIOS ====================
+### Registrar usuario válido
+# @name crear_usr
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+  "nombre": "Luisa",
+  "primerApellido": "Castro",
+  "segundoApellido": "Molina",
+  "identificacion": "254115151",
+  "correo": "luisa@ucenfotec.ac.cr",
+  "telefono": "75845125",
+  "fechaNacimiento": "2000-11-15",
+  "edadCalculada": "26 años",
+  "sexo": "Femenino",
+  "contrasena": "Admin123"
+}
+
+### Usuario sin correo (400)
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+  "nombre": "Luisa",
+  "primerApellido": "Castro",
+  "segundoApellido": "Molina",
+  "identificacion": "254115151",
+  "telefono": "75845125",
+  "fechaNacimiento": "2000-11-15",
+  "sexo": "Femenino",
+  "contrasena": "Admin123"
+}
+
+### Usuario con correo o identificación duplicada (409)
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+  "nombre": "Luisa",
+  "primerApellido": "Castro",
+  "segundoApellido": "Molina",
+  "identificacion": "254115151",
+  "correo": "luisa@ucenfotec.ac.cr",
+  "telefono": "75845125",
+  "fechaNacimiento": "2000-11-15",
+  "edadCalculada": "26 años",
+  "sexo": "Femenino",
+  "contrasena": "Admin123"
+}
+
+### ID de usuario con formato inválido
+GET {{api}}/usuarios/abc

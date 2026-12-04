@@ -1,15 +1,16 @@
+const mongoose = require('mongoose');
 const cookies = require('../utils/cookies');
 const sesiones = require('../data/sesiones');
-const usuarios = require('../data/usuarios');
+const Usuario = require('../models/Usuario');
 
-function autenticar(req, res, next) {
+async function autenticar(req, res, next) {
   const token = cookies.leer(req, 'sesion');
   const sesion = token ? sesiones.obtener(token) : null;
-  const usuario = sesion
-    ? usuarios.find((item) => item._id === sesion.usuarioId)
+  const usuario = sesion && mongoose.isValidObjectId(sesion.usuarioId)
+    ? await Usuario.findById(sesion.usuarioId)
     : null;
 
-  if (!usuario) {
+  if (!usuario || usuario.activo === false) {
     return res.status(401).json({ mensaje: 'Debe iniciar sesión' });
   }
 

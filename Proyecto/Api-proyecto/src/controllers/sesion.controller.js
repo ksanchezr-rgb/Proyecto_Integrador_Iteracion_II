@@ -1,6 +1,6 @@
 const cookies = require('../utils/cookies');
 const sesiones = require('../data/sesiones');
-const usuarios = require('../data/usuarios');
+const Usuario = require('../models/Usuario');
 const { verificar, HASH_FALSO } = require('../utils/contrasenas');
 
 function publico(usuario) {
@@ -13,7 +13,7 @@ function publico(usuario) {
   };
 }
 
-function iniciar(req, res) {
+async function iniciar(req, res) {
   const correo = String((req.body || {}).correo ?? '').trim().toLowerCase();
   const contrasena = String((req.body || {}).contrasena ?? '');
 
@@ -31,11 +31,17 @@ function iniciar(req, res) {
     return res.status(400).json({ mensaje: 'La contraseña es obligatoria.' });
   }
 
-  const usuario = usuarios.find((item) => item.correo.toLowerCase() === correo);
+  const usuario = await Usuario.findOne({ correo }).select('+contrasena');
   const valida = verificar(contrasena, usuario ? usuario.contrasena : HASH_FALSO);
 
   if (!usuario || !valida) {
     return res.status(401).json({ mensaje: 'Correo o contraseña incorrectos.' });
+  }
+
+  if (usuario.activo === false) {
+    return res.status(403).json({
+      mensaje: 'Su cuenta está inactiva. Contacte al Administrador.'
+    });
   }
 
   if (!usuario.rol) {
@@ -44,7 +50,7 @@ function iniciar(req, res) {
     });
   }
 
-  const token = sesiones.crear(usuario._id);
+  const token = sesiones.crear(String(usuario._id));
   cookies.escribir(res, 'sesion', token, sesiones.DURACION_MS / 1000);
 
   res.json({ mensaje: 'Sesión iniciada', usuario: publico(usuario) });

@@ -7,9 +7,7 @@ const { ROLES } = require('../config/roles');
 const router = express.Router();
 
 function administradorOPropio(req, res, next) {
-  const esAdmin = req.usuario.rol === ROLES.ADMINISTRADOR;
-  const esMismoUsuario = String(req.usuario._id) === String(req.params.id);
-  if (esAdmin || esMismoUsuario) {
+  if (req.usuario.rol === ROLES.ADMINISTRADOR || String(req.usuario._id) === req.params.id) {
     return next();
   }
 
@@ -19,7 +17,7 @@ function administradorOPropio(req, res, next) {
 router.get('/', autenticar, permitir('usuarios:gestionar'), controlador.listar);
 router.get('/:id', autenticar, administradorOPropio, controlador.obtener);
 router.post('/', controlador.crear);
-router.put('/:id', controlador.actualizar);
-router.delete('/:id', controlador.eliminar);
+router.put('/:id', autenticar, administradorOPropio, controlador.actualizar);
+router.delete('/:id', autenticar, permitir('usuarios:gestionar'), controlador.eliminar);
 
 module.exports = router;

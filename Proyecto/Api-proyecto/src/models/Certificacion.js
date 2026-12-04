@@ -7,7 +7,8 @@ const certificacionSchema = new mongoose.Schema(
             type: String,
             required: [true, 'Falta el código'],
             unique: true,
-            trim: true
+            trim: true,
+            match: [/^\d+$/, 'El código debe ser numérico']
         },
         nombre: {
             type: String,

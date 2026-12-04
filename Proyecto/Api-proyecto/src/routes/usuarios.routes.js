@@ -7,7 +7,9 @@ const { ROLES } = require('../config/roles');
 const router = express.Router();
 
 function administradorOPropio(req, res, next) {
-  if (req.usuario.rol === ROLES.ADMINISTRADOR || req.usuario._id === req.params.id) {
+  const esAdmin = req.usuario.rol === ROLES.ADMINISTRADOR;
+  const esMismoUsuario = String(req.usuario._id) === String(req.params.id);
+  if (esAdmin || esMismoUsuario) {
     return next();
   }
 

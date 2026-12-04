@@ -1,5 +1,5 @@
 // certificaciones.controller.js: recibe las peticiones de /api/certificaciones y responde.
-const crypto = require('crypto');
+const Certificacion = require('../models/Certificacion');
 const certificaciones = require('../data/certificaciones');
 
 const OBLIGATORIOS = {
@@ -36,12 +36,13 @@ function buscar(id) {
 }
 
 
-function listar(req, res) {
+async function listar(req, res) {
+  const certificaciones = await Certificacion.find({}).sort({ nombre: 1 });
   res.json(certificaciones);
 }
 
-function obtener(req, res) {
-  const certificacion = buscar(req.params.id);
+async function obtener(req, res) {
+  const certificacion = await Certificacion.findById(req.params.id);
   if (!certificacion) {
     return res.status(404).json({ mensaje: 'La certificación no existe' });
   }
@@ -49,26 +50,14 @@ function obtener(req, res) {
 }
 
 
-function crear(req, res) {
-  const error = validar(req.body);
-  if (error) {
-    return res.status(400).json({ mensaje: error });
-  }
+async function crear(req, res) {
+const { codigo, nombre, descripcion } = req.body || {};
+  const certificacion = await Certificacion.create({
+    codigo,
+    nombre,
+    descripcion
+  });
 
- const datos = limpiar(req.body);
-
-  if (certificaciones.some((item) => String(item.codigo) === datos.codigo)) {
-    return res.status(409).json({
-      mensaje: 'Ya existe una certificación con ese código'
-    });
-  }
-
-  const certificacion = {
- _id: crypto.randomUUID(),
-    ...datos
-  };
-
-  certificaciones.push(certificacion);
   res.status(201).json({
     mensaje: 'Certificación registrada',
     certificacion

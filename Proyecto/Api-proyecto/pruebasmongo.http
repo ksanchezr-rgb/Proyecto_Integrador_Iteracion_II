@@ -185,7 +185,7 @@ POST {{api}}/certificaciones
 Content-Type: application/json
 
 {
-  "codigo": "6001",
+  "codigo": "6005",
   "nombre": "AWS Cloud Practitioner",
   "descripcion": "Certificación base en la nube"
 }
@@ -195,7 +195,7 @@ POST {{api}}/certificaciones
 Content-Type: application/json
 
 {
-  "codigo": "6001",
+  "codigo": "6005",
   "descripcion": "Falta nombre"
 }
 
@@ -204,7 +204,7 @@ POST {{api}}/certificaciones
 Content-Type: application/json
 
 {
-  "codigo": "6001",
+  "codigo": "6005",
   "nombre": "Otra certificación",
   "descripcion": "Código duplicado"
 }
@@ -219,7 +219,7 @@ POST {{api}}/metodologias
 Content-Type: application/json
 
 {
-  "codigo": "MET-001",
+  "codigo": "MET-005",
   "nombre": "Aprendizaje Basado en Retos",
   "descripcion": "Metodología enfocada en retos reales"
 }
@@ -229,7 +229,7 @@ POST {{api}}/metodologias
 Content-Type: application/json
 
 {
-  "codigo": "MET-002",
+  "codigo": "MET-005",
   "nombre": "Scrum"
 }
 
@@ -257,7 +257,7 @@ Content-Type: application/json
   "primerApellido": "Castro",
   "segundoApellido": "Molina",
   "identificacion": "254115151",
-  "correo": "luisa@ucenfotec.ac.cr",
+  "correo": "luis@ucenfotec.ac.cr",
   "telefono": "75845125",
   "fechaNacimiento": "2000-11-15",
   "edadCalculada": "26 años",
@@ -289,7 +289,7 @@ Content-Type: application/json
   "primerApellido": "Castro",
   "segundoApellido": "Molina",
   "identificacion": "254115151",
-  "correo": "luisa@ucenfotec.ac.cr",
+  "correo": "luis@ucenfotec.ac.cr",
   "telefono": "75845125",
   "fechaNacimiento": "2000-11-15",
   "edadCalculada": "26 años",
@@ -299,7 +299,7 @@ Content-Type: application/json
 
 ### ID de usuario con formato inválido
 GET {{api}}/usuarios/abc
-=======
+
 ### ESCUELAS - Obtener escuela actualizada
 GET http://localhost:4000/api/escuelas/ID
 ### ESCUELAS - Actualizar con nombre vacío

@@ -1,5 +1,6 @@
 // metodologias.controller.js: recibe las peticiones de /api/metodologias y responde.
 const crypto = require('crypto');
+const Metodologia = require('../models/Metodologia');
 const metodologias = require('../data/metodologias');
 
 const OBLIGATORIOS = {
@@ -36,41 +37,29 @@ function buscar(id) {
   return metodologias.find((item) => item._id === id);
 } 
 
-function listar(req, res) { 
+async function listar(req, res) {
+  const metodologias = await Metodologia.find({}).sort({ nombre: 1 }); 
   res.json(metodologias); 
 } 
 
 
-function obtener(req, res) { 
-  const metodologia = buscar(req.params.id); 
+async function obtener(req, res) { 
+  const metodologia = await Metodologia.findById(req.params.id); 
   if (!metodologia) { 
     return res.status(404).json({ mensaje: 'La metodología no existe' }); 
   } 
   res.json(metodologia); 
 } 
 
-function crear(req, res) {
-  const error = validar(req.body);
-  if (error) {
-    return res.status(400).json({ mensaje: error });
-  }
+async function crear(req, res) {
+const { codigo, nombre, descripcion, activa } = req.body;
+  const metodologia = await Metodologia.create({
+    codigo,
+    nombre,
+    descripcion,
+    activa
+  });
 
-
-
-  const datos = limpiar(req.body);
-  if (metodologias.some((item) => item.codigo === datos.codigo)) {
-    return res.status(409).json({
-      mensaje: 'Ya existe una metodología con ese código'
-    });
-  }
-
-  
-  const metodologia = {
-   _id: crypto.randomUUID(), 
-    ...datos
-  };
-
-  metodologias.push(metodologia);
   res.status(201).json({
     mensaje: 'Metodología registrada',
     metodologia

@@ -1,5 +1,5 @@
 // usuarios.controller.js: recibe las peticiones de /api/usuarios y responde.
-const crypto = require('crypto');
+const Usuario = require('../models/Usuario');
 const usuarios = require('../data/usuarios');
 
 const OBLIGATORIOS = {
@@ -65,46 +65,53 @@ function buscar(id) {
 } 
 
 
-function listar(req, res) { 
-  const { sexo } = req.query;
-  const resultado = sexo 
-    ? usuarios.filter((usuario) => String(usuario.sexo).toLowerCase() === String(sexo).trim().toLowerCase()) 
-    : usuarios; 
-  res.json(resultado);
+async function listar(req, res) { 
+  const filtro = {};
+  if (req.query.sexo && String(req.query.sexo).trim() !== '') {
+    filtro.sexo = String(req.query.sexo).trim();
 } 
+  const usuarios = await Usuario.find(filtro).sort({ nombre: 1 });
+  res.json(usuarios);
+}
 
-
-function obtener(req, res) { 
-  const usuario = buscar(req.params.id); 
+async function obtener(req, res) { 
+  const usuario = await Usuario.findById(req.params.id); 
   if (!usuario) { 
     return res.status(404).json({ mensaje: 'El usuario no existe' }); 
   } 
   res.json(usuario);
 }
 
-function crear(req, res) {
-  const error = validar(req.body);
-  if (error) {
-    return res.status(400).json({ mensaje: error });
-  }
 
-  const datos = limpiar(req.body);
+// POST /api/usuarios
+async function crear(req, res) {
+  const {
+    nombre,
+    primerApellido,
+    segundoApellido,
+    identificacion,
+    correo,
+    telefono,
+    contrasena,
+    fechaNacimiento,
+    edadCalculada,
+    sexo,
+    imagenPerfil
+  } = req.body || {};
 
-  const duplicado = usuarios.some(
-    (u) => String(u.identificacion) === datos.identificacion || String(u.correo).toLowerCase() === datos.correo
-  );
-  if (duplicado) {
-    return res.status(409).json({
-      mensaje: 'Ya existe una cuenta registrada con esta identificación o correo'
-    });
-  }
-
-const usuario = {
-    _id: crypto.randomUUID(),
-    ...datos
-  };
-
-  usuarios.push(usuario);
+  const usuario = await Usuario.create({
+    nombre,
+    primerApellido,
+    segundoApellido,
+    identificacion,
+    correo,
+    telefono,
+    contrasena,
+    fechaNacimiento,
+    edadCalculada,
+    sexo,
+    imagenPerfil
+  });
   res.status(201).json({
     mensaje: '¡Su cuenta fue creada con éxito!',
     usuario

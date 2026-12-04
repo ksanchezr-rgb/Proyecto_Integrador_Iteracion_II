@@ -70,36 +70,21 @@ async function crear(req, res) {
 }
 
 // PUT /api/escuelas/:id
-function actualizar(req, res) {
-    const escuela = buscar(req.params.id);
+async function actualizar(req, res) {
+
+    const { codigo, nombre, director } = req.body;
+
+    const escuela = await Escuela.findByIdAndUpdate(
+        req.params.id,
+        { codigo, nombre, director },
+        { returnDocument: 'after', runValidators: true }
+    );
 
     if (!escuela) {
         return res.status(404).json({
             mensaje: 'La escuela no existe'
         });
     }
-
-    const error = validar(req.body);
-
-    if (error) {
-        return res.status(400).json({ mensaje: error });
-    }
-
-    const { codigo, nombre, director } = req.body;
-
-    const repetido = escuelas.some(
-        (otra) => otra.codigo === codigo && otra._id !== escuela._id
-    );
-
-    if (repetido) {
-        return res.status(409).json({
-            mensaje: 'Ya existe una escuela con ese código'
-        });
-    }
-
-    escuela.codigo = codigo;
-    escuela.nombre = nombre;
-    escuela.director = director;
 
     res.json({
         mensaje: 'Escuela actualizada',
@@ -108,20 +93,19 @@ function actualizar(req, res) {
 }
 
 // DELETE /api/escuelas/:id
-function eliminar(req, res) {
-    const posicion = escuelas.findIndex(
-        (escuela) => escuela._id === req.params.id
-    );
+async function eliminar(req, res) {
 
-    if (posicion === -1) {
+    const escuela = await Escuela.findByIdAndDelete(req.params.id);
+
+    if (!escuela) {
         return res.status(404).json({
             mensaje: 'La escuela no existe'
         });
     }
 
-    escuelas.splice(posicion, 1);
-
-    res.json({ mensaje: 'Escuela eliminada' });
+    res.json({
+        mensaje: 'Escuela eliminada'
+    });
 }
 
 module.exports = { listar, obtener, crear, actualizar, eliminar };

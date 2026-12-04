@@ -185,7 +185,7 @@ POST {{api}}/certificaciones
 Content-Type: application/json
 
 {
-  "codigo": "6005",
+  "codigo": "6006",
   "nombre": "AWS Cloud Practitioner",
   "descripcion": "Certificación base en la nube"
 }
@@ -195,7 +195,7 @@ POST {{api}}/certificaciones
 Content-Type: application/json
 
 {
-  "codigo": "6005",
+  "codigo": "6006",
   "descripcion": "Falta nombre"
 }
 
@@ -204,13 +204,14 @@ POST {{api}}/certificaciones
 Content-Type: application/json
 
 {
-  "codigo": "6005",
+  "codigo": "6006",
   "nombre": "Otra certificación",
   "descripcion": "Código duplicado"
 }
 
 ### ID de certificación con formato inválido (400 con CastError / 404 en memoria)
 GET {{api}}/certificaciones/abc
+
 
 ### ==================== METODOLOGÍAS ====================
 ### Registrar metodología válida
@@ -219,7 +220,7 @@ POST {{api}}/metodologias
 Content-Type: application/json
 
 {
-  "codigo": "MET-005",
+  "codigo": "MET-006",
   "nombre": "Aprendizaje Basado en Retos",
   "descripcion": "Metodología enfocada en retos reales"
 }
@@ -229,7 +230,7 @@ POST {{api}}/metodologias
 Content-Type: application/json
 
 {
-  "codigo": "MET-005",
+  "codigo": "MET-007",
   "nombre": "Scrum"
 }
 
@@ -256,8 +257,8 @@ Content-Type: application/json
   "nombre": "Luisa",
   "primerApellido": "Castro",
   "segundoApellido": "Molina",
-  "identificacion": "254115151",
-  "correo": "luis@ucenfotec.ac.cr",
+  "identificacion": "5454541545",
+  "correo": "luis15@ucenfotec.ac.cr",
   "telefono": "75845125",
   "fechaNacimiento": "2000-11-15",
   "edadCalculada": "26 años",
@@ -288,7 +289,7 @@ Content-Type: application/json
   "nombre": "Luisa",
   "primerApellido": "Castro",
   "segundoApellido": "Molina",
-  "identificacion": "254115151",
+  "identificacion": "5454541545",
   "correo": "luis@ucenfotec.ac.cr",
   "telefono": "75845125",
   "fechaNacimiento": "2000-11-15",
@@ -312,3 +313,41 @@ Content-Type: application/json
     "director": "María López"
 }
 
+### ==================== PUT ACTUALIZAR cer, meto,usu (LAB 14) ====================
+### Certificaciones PUT
+PUT {{api}}/certificaciones/{{crear_cert.response.body.certificacion._id}}
+Content-Type: application/json
+
+{
+  "codigo": "6008",
+  "nombre": "AWS Cloud Practitioner Editada",
+  "descripcion": "Actualizada"
+}
+
+### Metodologías PUT
+PUT {{api}}/metodologias/{{crear_met.response.body.metodologia._id}}
+Content-Type: application/json
+
+{
+  "codigo": "MET-008",
+  "nombre": "Aprendizaje Basado en Retos Editado",
+  "descripcion": "Actualizada",
+  "activa": false
+}
+
+### Usuarios PUT 
+PUT {{api}}/usuarios/{{crear_usr.response.body.usuario._id}}
+Content-Type: application/json
+
+{
+  "nombre": "Luisa Editada",
+  "primerApellido": "Castro",
+  "segundoApellido": "Molina",
+  "identificacion": "999888777",
+  "correo": "luisa.prueba@ucenfotec.ac.cr",
+  "telefono": "88888888",
+  "fechaNacimiento": "2000-11-15",
+  "edadCalculada": "26 años",
+  "sexo": "Femenino",
+  "contrasena": "Admin123"
+}

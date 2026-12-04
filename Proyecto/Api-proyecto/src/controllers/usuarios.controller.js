@@ -119,31 +119,50 @@ async function crear(req, res) {
 }
 
 
-function actualizar(req, res) {
-  const usuario = buscar(req.params.id);
+async function actualizar(req, res) {
+  const {
+    nombre,
+    primerApellido,
+    segundoApellido,
+    identificacion,
+    correo,
+    telefono,
+    contrasena,
+    fechaNacimiento,
+    edadCalculada,
+    sexo,
+    imagenPerfil,
+    rol,
+    escuela,
+    activo
+  } = req.body;
+
+  const usuario = await Usuario.findByIdAndUpdate(
+    req.params.id,
+    {
+      nombre,
+      primerApellido,
+      segundoApellido,
+      identificacion,
+      correo,
+      telefono,
+      contrasena,
+      fechaNacimiento,
+      edadCalculada,
+      sexo,
+      imagenPerfil,
+      rol,
+      escuela,
+      activo
+    },
+    { returnDocument: 'after', runValidators: true }
+  );
+
   if (!usuario) {
     return res.status(404).json({ mensaje: 'El usuario no existe' });
   }
-  const error = validar(req.body);
-  if (error) {
-    return res.status(400).json({ mensaje: error });
-  }
-  const datos = limpiar(req.body);
-  const duplicado = usuarios.some(
-    (u) =>
-      u._id !== usuario._id &&
-      (String(u.identificacion) === datos.identificacion || String(u.correo).toLowerCase() === datos.correo)
-  );
-  if (duplicado) {
-    return res.status(409).json({
-      mensaje: 'Ya existe una cuenta registrada con esta identificación o correo'
-    });
-  }
-  Object.assign(usuario, datos);
-  res.json({
-    mensaje: 'Usuario actualizado',
-    usuario
-  });
+
+  res.json({ mensaje: 'Usuario actualizado', usuario });
 }
 
 function eliminar(req, res) {

@@ -66,30 +66,19 @@ const { codigo, nombre, descripcion, activa } = req.body;
   });
 }
 
-function actualizar(req, res) {
-  const metodologia = buscar(req.params.id);
+async function actualizar(req, res) {
+ const { codigo, nombre, descripcion, activa } = req.body;
+  const metodologia = await Metodologia.findByIdAndUpdate(
+    req.params.id,
+    { codigo, nombre, descripcion, activa },
+    { returnDocument: 'after', runValidators: true }
+  );
   if (!metodologia) {
     return res.status(404).json({ mensaje: 'La metodología no existe' });
   }
-  const error = validar(req.body);
-  if (error) {
-    return res.status(400).json({ mensaje: error });
-  }
-  const datos = limpiar(req.body);
-  const repetido = metodologias.some(
-    (item) => item.codigo === datos.codigo && item._id !== metodologia._id
-  );
-  if (repetido) {
-    return res.status(409).json({
-      mensaje: 'Ya existe una metodología con ese código'
-    });
-  }
-  Object.assign(metodologia, datos);
-  res.json({
-    mensaje: 'Metodología actualizada',
-    metodologia
-  });
+  res.json({ mensaje: 'Metodología actualizada', metodologia });
 }
+
 
 function eliminar(req, res) {
   const posicion = metodologias.findIndex((item) => item._id === req.params.id);

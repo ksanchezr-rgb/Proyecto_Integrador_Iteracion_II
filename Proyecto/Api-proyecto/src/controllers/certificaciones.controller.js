@@ -64,29 +64,17 @@ const { codigo, nombre, descripcion } = req.body || {};
   });
 }
 
-function actualizar(req, res) {
-  const certificacion = buscar(req.params.id);
+async  function actualizar(req, res) {
+  const { codigo, nombre, descripcion } = req.body;
+  const certificacion = await Certificacion.findByIdAndUpdate(
+    req.params.id,
+    { codigo, nombre, descripcion },
+    { returnDocument: 'after', runValidators: true }
+  );
   if (!certificacion) {
     return res.status(404).json({ mensaje: 'La certificación no existe' });
   }
-  const error = validar(req.body);
-  if (error) {
-    return res.status(400).json({ mensaje: error });
-  }
-  const datos = limpiar(req.body);
-  const repetido = certificaciones.some(
-    (item) => String(item.codigo) === datos.codigo && item._id !== certificacion._id
-  );
-  if (repetido) {
-    return res.status(409).json({
-      mensaje: 'Ya existe una certificación con ese código'
-    });
-  }
-  Object.assign(certificacion, datos);
-  res.json({
-    mensaje: 'Certificación actualizada',
-    certificacion
-  });
+  res.json({ mensaje: 'Certificación actualizada', certificacion });
 }
 
 function eliminar(req, res) {

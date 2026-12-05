@@ -165,12 +165,11 @@ async function actualizar(req, res) {
   res.json({ mensaje: 'Usuario actualizado', usuario });
 }
 
-function eliminar(req, res) {
-  const posicion = usuarios.findIndex((usuario) => usuario._id === req.params.id);
-  if (posicion === -1) {
+async function eliminar(req, res) {
+  const usuario = await Usuario.findByIdAndDelete(req.params.id);
+  if (!usuario) {
     return res.status(404).json({ mensaje: 'El usuario no existe' });
   }
-  usuarios.splice(posicion, 1);
   res.json({ mensaje: 'Usuario eliminado' });
 }
 

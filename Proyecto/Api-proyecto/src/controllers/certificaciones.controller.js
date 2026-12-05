@@ -77,13 +77,12 @@ async  function actualizar(req, res) {
   res.json({ mensaje: 'Certificación actualizada', certificacion });
 }
 
-function eliminar(req, res) {
-  const posicion = certificaciones.findIndex((item) => item._id === req.params.id);
-  if (posicion === -1) {
-    return res.status(404).json({ mensaje: 'La certificación no existe' });
+async function eliminar(req, res) {
+  const certificacion = await Certificacion.findByIdAndDelete(req.params.id);
+    if (!certificacion) {
+      return res.status(404).json({ mensaje: 'La certificación no existe' });
+    }
+    res.json({ mensaje: 'Certificación eliminada' });
   }
-  certificaciones.splice(posicion, 1);
-  res.json({ mensaje: 'Certificación eliminada' });
-}
 
 module.exports = { listar, obtener, crear, actualizar, eliminar };

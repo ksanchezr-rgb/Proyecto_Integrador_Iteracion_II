@@ -185,7 +185,7 @@ POST {{api}}/certificaciones
 Content-Type: application/json
 
 {
-  "codigo": "6006",
+  "codigo": "6011",
   "nombre": "AWS Cloud Practitioner",
   "descripcion": "Certificación base en la nube"
 }
@@ -204,7 +204,7 @@ POST {{api}}/certificaciones
 Content-Type: application/json
 
 {
-  "codigo": "6006",
+  "codigo": "6005",
   "nombre": "Otra certificación",
   "descripcion": "Código duplicado"
 }
@@ -319,7 +319,7 @@ PUT {{api}}/certificaciones/{{crear_cert.response.body.certificacion._id}}
 Content-Type: application/json
 
 {
-  "codigo": "6008",
+  "codigo": "6011",
   "nombre": "AWS Cloud Practitioner Editada",
   "descripcion": "Actualizada"
 }
@@ -351,3 +351,43 @@ Content-Type: application/json
   "sexo": "Femenino",
   "contrasena": "Admin123"
 }
+### ==================== DELETE CERTIFICACIONES ====================
+### Eliminar certificación creada en la prueba anterior (200)
+DELETE {{api}}/certificaciones/{{crear_cert.response.body.certificacion._id}}
+
+### Verificar que ya no existe después de eliminar (404)
+GET {{api}}/certificaciones/{{crear_cert.response.body.certificacion._id}}
+
+### Eliminar certificación inexistente con ID válido de Mongo (404)
+DELETE {{api}}/certificaciones/000000000000000000000000
+
+### Eliminar certificación con ID inválido (400 CastError)
+DELETE {{api}}/certificaciones/abc
+
+
+### ==================== DELETE METODOLOGÍAS ====================
+### Eliminar metodología creada en la prueba anterior (200)
+DELETE {{api}}/metodologias/{{crear_met.response.body.metodologia._id}}
+
+### Verificar que ya no existe después de eliminar (404)
+GET {{api}}/metodologias/{{crear_met.response.body.metodologia._id}}
+
+### Eliminar metodología inexistente con ID válido de Mongo (404)
+DELETE {{api}}/metodologias/000000000000000000000000
+
+### Eliminar metodología con ID inválido (400 CastError)
+DELETE {{api}}/metodologias/abc
+
+
+### ==================== DELETE USUARIOS ====================
+### Eliminar usuario creado en la prueba anterior (200)
+DELETE {{api}}/usuarios/{{crear_usr.response.body.usuario._id}}
+
+### Verificar que ya no existe después de eliminar (404)
+GET {{api}}/usuarios/{{crear_usr.response.body.usuario._id}}
+
+### Eliminar usuario inexistente con ID válido de Mongo (404)
+DELETE {{api}}/usuarios/000000000000000000000000
+
+### Eliminar usuario con ID inválido (400 CastError)
+DELETE {{api}}/usuarios/abc

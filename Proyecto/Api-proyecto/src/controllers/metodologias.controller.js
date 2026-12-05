@@ -80,12 +80,11 @@ async function actualizar(req, res) {
 }
 
 
-function eliminar(req, res) {
-  const posicion = metodologias.findIndex((item) => item._id === req.params.id);
-  if (posicion === -1) {
+async function eliminar(req, res) {
+  const metodologia = await Metodologia.findByIdAndDelete(req.params.id);
+  if (!metodologia) {
     return res.status(404).json({ mensaje: 'La metodología no existe' });
   }
-  metodologias.splice(posicion, 1);
   res.json({ mensaje: 'Metodología eliminada' });
 }
 

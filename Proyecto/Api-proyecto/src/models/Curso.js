@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { BORRADOR, APROBADO, INACTIVO, estadoCurso } = require('../config/estadosCurso');
 const cursoSchema = new mongoose.Schema({
 
     // INFORMACIÓN GENERAL
@@ -15,11 +16,12 @@ const cursoSchema = new mongoose.Schema({
         type: String,
         required: [
             function () {
-                return !this.generarCodigo;
+                return !this.generarCodigo || estadoCurso(this.estado) === APROBADO;
             },
             'Falta el código'
         ],
-        trim: true
+        trim: true,
+        validate: { validator: v => !v || /^[A-Z0-9][A-Z0-9_-]{1,19}$/.test(v), message: 'Código no válido' }
     },
 
     generarCodigo: {
@@ -37,8 +39,13 @@ const cursoSchema = new mongoose.Schema({
 
     estado: {
         type: String,
-        required: [true, 'Falta el estado']
+        required: [true, 'Falta el estado'],
+        validate: { validator: v => !!estadoCurso(v), message: 'Estado no válido' }
     },
+
+    revisionSolicitada: { type: Boolean, default: false },
+    fechaSolicitudRevision: Date,
+    fechaAprobacion: Date,
 
     nombrePowerCampus: {
         type: String,
@@ -83,7 +90,7 @@ const cursoSchema = new mongoose.Schema({
         type: String,
         required: [
             function () {
-                return this.estado !== 'Borrador';
+                return estadoCurso(this.estado) === APROBADO;
             },
             'Falta la modalidad'
         ]
@@ -93,7 +100,7 @@ const cursoSchema = new mongoose.Schema({
         type: String,
         required: [
             function () {
-                return this.estado !== 'Borrador';
+                return estadoCurso(this.estado) === APROBADO;
             },
             'Falta el nivel'
         ]
@@ -103,7 +110,7 @@ const cursoSchema = new mongoose.Schema({
         type: Number,
         required: [
             function () {
-                return this.estado !== 'Borrador';
+                return estadoCurso(this.estado) === APROBADO;
             },
             'Faltan los créditos'
         ],
@@ -121,7 +128,7 @@ const cursoSchema = new mongoose.Schema({
         type: Number,
         required: [
             function () {
-                return this.estado !== 'Borrador';
+                return estadoCurso(this.estado) === APROBADO;
             },
             'Faltan las horas'
         ],
@@ -150,7 +157,7 @@ const cursoSchema = new mongoose.Schema({
         type: String,
         required: [
             function () {
-                return this.estado !== 'Borrador';
+                return estadoCurso(this.estado) === APROBADO;
             },
             'Falta la moneda'
         ]
@@ -160,7 +167,7 @@ const cursoSchema = new mongoose.Schema({
         type: String,
         required: [
             function () {
-                return this.estado !== 'Borrador';
+                return estadoCurso(this.estado) === APROBADO;
             },
             'Falta la temática'
         ]
@@ -190,7 +197,7 @@ const cursoSchema = new mongoose.Schema({
     metadatos: String,
     fechaModificacionMetadata: Date
 
-}, { timestamps: true });
+}, { timestamps: true, optimisticConcurrency: true });
 
 // Impide códigos repetidos, excepto códigos vacíos.
 

@@ -55,6 +55,7 @@ function manejarErrores(error, req, res, next) {
         return res.status(409).json({ mensaje });
     }
 
+    if (error.name === 'VersionError') return res.status(409).json({mensaje:'El curso cambió; actualice la página e intente nuevamente'});
     // 5. Cualquier otro error.
     console.error(error);
 

@@ -35,45 +35,41 @@
     </header>
         <main class="container-fluid px-4 py-3 flex-grow-1 reportes" aria-labelledby="titulo-reportes">
         <h1 id="titulo-reportes" class="h3 fw-bold mb-1">REPORTES</h1>
-        <p class="text-secondary mb-3">Envío de correos de confirmación y resultados de revisión curricular.</p>
+        <p class="text-secondary mb-3">Notificaciones de revisión y aprobación de cursos registrados.</p>
         <p id="acceso-reportes" role="status">Comprobando sesión...</p>
         <div id="panel-reportes" hidden>
             <ul class="nav nav-tabs reportes-tabs mb-3" id="reportes-tabs" role="tablist">
-                <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-conf" data-bs-toggle="tab" data-bs-target="#panel-conf" type="button" role="tab" aria-controls="panel-conf" aria-selected="true">Confirmación</button></li>
-                <li class="nav-item" role="presentation"><button class="nav-link" id="tab-res" data-bs-toggle="tab" data-bs-target="#panel-res" type="button" role="tab" aria-controls="panel-res" aria-selected="false">Resultado de evaluación</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-conf" data-bs-toggle="tab" data-bs-target="#panel-conf" type="button" role="tab" aria-controls="panel-conf" aria-selected="true">Solicitud de revisión</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" id="tab-res" data-bs-toggle="tab" data-bs-target="#panel-res" type="button" role="tab" aria-controls="panel-res" aria-selected="false">Confirmación de aprobación</button></li>
             </ul>
             <div class="tab-content">
                 <section class="tab-pane fade show active" id="panel-conf" role="tabpanel" aria-labelledby="tab-conf" tabindex="0">
-                    <h2 class="h5 mb-3">Enviar confirmación</h2>
+                    <h2 class="h5 mb-3">Solicitud de revisión</h2>
                     <form id="form-confirmacion" aria-labelledby="tab-conf">
                         <div class="row g-3">
-                            <div class="col-12 col-md-6"><label class="form-label" for="conf-nombre">Nombre de la persona *</label><input class="form-control" id="conf-nombre" required></div>
-                            <div class="col-12 col-md-6"><label class="form-label" for="conf-correo">Correo electrónico *</label><input class="form-control" type="email" id="conf-correo" required></div>
-                            <div class="col-12"><label class="form-label" for="conf-detalle">Detalle de la confirmación *</label><textarea class="form-control" id="conf-detalle" rows="3" required placeholder="Ej. Se recibió la solicitud de registro del curso..."></textarea></div>
+                            <div class="col-12"><label class="form-label" for="conf-curso">Seleccionar curso *</label><select class="form-select" id="conf-curso" required><option value="">Seleccione un curso</option></select></div>
+                            <div class="col-12 col-md-6"><label class="form-label" for="conf-codigo">Código del curso</label><input class="form-control" id="conf-codigo" readonly></div><div class="col-12 col-md-6"><label class="form-label" for="conf-estado">Estado</label><input class="form-control" id="conf-estado" readonly></div><div class="col-12 col-md-6"><label class="form-label" for="conf-nombre">Nombre del curso</label><input class="form-control" id="conf-nombre" readonly></div><div class="col-12 col-md-6"><label class="form-label" for="conf-escuela">Escuela</label><input class="form-control" id="conf-escuela" readonly></div>
+                            <div class="col-12"><label class="form-label" for="conf-observaciones">Observaciones (opcional)</label><textarea class="form-control" id="conf-observaciones" rows="2" maxlength="1000"></textarea></div>
+                            <div class="col-12"><div class="bg-light border rounded p-3"><strong>Destinatarios:</strong> Desarrollo Curricular y Rectoría.<p id="conf-destinatarios" class="mb-0 mt-2 small" role="status"></p></div></div>
                         </div>
-                        <div class="d-flex justify-content-end gap-2 mt-3"><button class="btn btn-outline-secondary" type="reset">Limpiar</button><button class="btn btn-reporte" type="submit">Enviar confirmación</button></div>
+                        <div class="d-flex justify-content-end gap-2 mt-3"><button class="btn btn-outline-secondary" type="reset">Limpiar</button><button class="btn btn-reporte" type="submit" disabled>Enviar solicitud</button></div>
                     </form>
                 </section>
                 <section class="tab-pane fade" id="panel-res" role="tabpanel" aria-labelledby="tab-res" tabindex="0">
-                    <h2 class="h5 mb-3">Enviar resultado</h2>
+                    <h2 class="h5 mb-3">Confirmación de aprobación</h2>
                     <form id="form-resultado" aria-labelledby="tab-res">
                         <div class="row g-3">
-                            <div class="col-12 col-md-4"><label class="form-label" for="res-nombre">Nombre de la persona *</label><input class="form-control" id="res-nombre" required></div>
-                            <div class="col-12 col-md-4"><label class="form-label" for="res-correo">Correo electrónico *</label><input class="form-control" type="email" id="res-correo" required></div>
-                            <div class="col-12 col-md-4"><label class="form-label" for="res-evaluacion">Evaluación *</label><input class="form-control" id="res-evaluacion" required placeholder="Revisión curricular de un curso"></div>
+                            <div class="col-12"><label class="form-label" for="res-curso">Seleccionar curso *</label><select class="form-select" id="res-curso" required><option value="">Seleccione un curso</option></select></div>
+                            <div class="col-12 col-md-6"><label class="form-label" for="res-codigo">Código del curso</label><input class="form-control" id="res-codigo" readonly></div><div class="col-12 col-md-6"><label class="form-label" for="res-estado">Estado</label><input class="form-control" id="res-estado" readonly></div><div class="col-12 col-md-6"><label class="form-label" for="res-nombre">Nombre del curso</label><input class="form-control" id="res-nombre" readonly></div><div class="col-12 col-md-6"><label class="form-label" for="res-escuela">Escuela</label><input class="form-control" id="res-escuela" readonly></div>
+                            <div class="col-12"><label class="form-label" for="res-observaciones">Observaciones (opcional)</label><textarea class="form-control" id="res-observaciones" rows="2" maxlength="1000"></textarea></div>
+                            <div class="col-12"><div class="bg-light border rounded p-3"><strong>Destinatarios:</strong> Director de la escuela, Rectoría y Vicerrectoría.<p id="res-destinatarios" class="mb-0 mt-2 small" role="status"></p></div></div>
                         </div>
-                        <fieldset class="mt-3"><legend class="h6">Criterios de evaluación</legend>
-                            <p class="small text-secondary mb-2">Criterios editables de ejemplo. El laboratorio utiliza un mínimo de 70 %.</p>
-                            <div class="row g-2 align-items-end criterio mb-2"><div class="col-12 col-md-6"><label class="form-label" for="criterio-1">Criterio 1</label><input class="form-control criterio-nombre" id="criterio-1" value="Contenido" required></div><div class="col-6 col-md-3"><label class="form-label" for="puntos-1">Puntos</label><input class="form-control criterio-puntos" id="puntos-1" type="number" min="0" step="any" required></div><div class="col-6 col-md-3"><label class="form-label" for="maximo-1">Máximo</label><input class="form-control criterio-maximo" id="maximo-1" type="number" min="0.01" step="any" value="40" required></div></div>
-                            <div class="row g-2 align-items-end criterio mb-2"><div class="col-12 col-md-6"><label class="form-label" for="criterio-2">Criterio 2</label><input class="form-control criterio-nombre" id="criterio-2" value="Metodología" required></div><div class="col-6 col-md-3"><label class="form-label" for="puntos-2">Puntos</label><input class="form-control criterio-puntos" id="puntos-2" type="number" min="0" step="any" required></div><div class="col-6 col-md-3"><label class="form-label" for="maximo-2">Máximo</label><input class="form-control criterio-maximo" id="maximo-2" type="number" min="0.01" step="any" value="30" required></div></div>
-                            <div class="row g-2 align-items-end criterio mb-2"><div class="col-12 col-md-6"><label class="form-label" for="criterio-3">Criterio 3</label><input class="form-control criterio-nombre" id="criterio-3" value="Competencias" required></div><div class="col-6 col-md-3"><label class="form-label" for="puntos-3">Puntos</label><input class="form-control criterio-puntos" id="puntos-3" type="number" min="0" step="any" required></div><div class="col-6 col-md-3"><label class="form-label" for="maximo-3">Máximo</label><input class="form-control criterio-maximo" id="maximo-3" type="number" min="0.01" step="any" value="30" required></div></div>
-                        </fieldset>
-                        <div class="d-flex justify-content-end gap-2 mt-3"><button class="btn btn-outline-secondary" type="reset">Limpiar</button><button class="btn btn-reporte" type="submit">Enviar resultado</button></div>
+                        <div class="d-flex justify-content-end gap-2 mt-3"><button class="btn btn-outline-secondary" type="reset">Limpiar</button><button class="btn btn-reporte" type="submit" disabled>Enviar confirmación</button></div>
                     </form>
                 </section>
             </div>
             <p id="mensaje" class="mt-3 mb-1" role="status" aria-live="polite"></p>
-            <p id="vista-previa" hidden><a id="enlace-vista" target="_blank" rel="noopener noreferrer">Ver el correo enviado (Ethereal)</a></p>
+            <div id="vista-previa" hidden><strong>Correos de prueba (Ethereal)</strong><ul id="enlaces-vista"></ul></div>
         </div>
     </main>
 

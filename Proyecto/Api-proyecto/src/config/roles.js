@@ -19,9 +19,11 @@ const PERMISOS = {
     ROLES.RECTORIA,
     ROLES.VICERRECTORIA
   ],
-  'cursos:leer_propios': [ROLES.DIRECTOR],
+  'cursos:leer_propios': [ROLES.ADMINISTRADOR, ROLES.DIRECTOR],
   'cursos:registrar': [ROLES.ADMINISTRADOR, ROLES.DIRECTOR],
-  'cursos:editar': [ROLES.ADMINISTRADOR, ROLES.DIRECTOR],
+  'cursos:editar': [ROLES.ADMINISTRADOR, ROLES.DIRECTOR, ROLES.DESARROLLO],
+  'cursos:eliminar': [ROLES.ADMINISTRADOR, ROLES.DIRECTOR],
+  'cursos:consultar': TODOS,
   'cursos:enviar_revision': [ROLES.ADMINISTRADOR, ROLES.DIRECTOR],
   'cursos:revisar': [ROLES.ADMINISTRADOR, ROLES.DESARROLLO],
   'cursos:aprobar': [ROLES.ADMINISTRADOR, ROLES.DESARROLLO],

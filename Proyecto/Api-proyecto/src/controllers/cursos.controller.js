@@ -1,95 +1,70 @@
 // cursos.controller.js: recibe las peticiones de cursos.
 const Curso = require('../models/Curso');
-const eventos = require('../services/eventos');
-const cursos = require('../data/cursos');
+const { ROLES } = require('../config/roles');
+const { BORRADOR, APROBADO, INACTIVO, estadoCurso } = require('../config/estadosCurso');
+const { notificar, resumen } = require('../services/notificacionesCurso');
 
-// Mensajes para los campos obligatorios.
-const OBLIGATORIOS = {
-  codigo: 'Falta el código',
-  escuela: 'Falta la escuela',
-  nombre: 'Falta el nombre',
-  estado: 'Falta el estado'
-};
-
-// Campos obligatorios cuando el curso no es un borrador.
-const OBLIGATORIOS_COMPLETOS = {
-  modalidad: 'Falta la modalidad',
-  nivel: 'Falta el nivel',
-  creditos: 'Faltan los créditos',
-  horas: 'Faltan las horas',
-  moneda: 'Falta la moneda',
-  tematica: 'Falta la temática'
-};
-
-// Revisa los datos recibidos antes de registrar un curso.
-function validar(datos) {
-
-  const faltante = Object.keys(OBLIGATORIOS).find(
-    (campo) => datos[campo] === undefined ||
-               datos[campo] === null ||
-               datos[campo] === ''
-  );
-
-  if (faltante) {
-    return OBLIGATORIOS[faltante];
-  }
-
-  // Valida el código si no se solicita su generación.
-  if (!datos.generarCodigo && !datos.codigo) {
-    return 'Falta el código';
-  }
-
-  // Valida los campos adicionales si no es un borrador.
-  if (datos.estado !== 'Borrador') {
-    const faltante = Object.keys(OBLIGATORIOS_COMPLETOS).find(
-      (campo) => datos[campo] === undefined ||
-                 datos[campo] === null ||
-                 datos[campo] === ''
-    );
-
-    if (faltante) {
-      return OBLIGATORIOS_COMPLETOS[faltante];
-    }
-  }
-
-  // Valida los créditos.
-  if (datos.creditos !== '' && datos.creditos != null) {
-    const creditos = Number(datos.creditos);
-
-    if (!Number.isInteger(creditos) || creditos < 1 || creditos > 30) {
-      return 'Créditos no válidos';
-    }
-  }
-
-  // Valida las horas.
-  if (datos.horas !== '' && datos.horas != null) {
-    const horas = Number(datos.horas);
-
-    if (!Number.isInteger(horas) || horas < 1 || horas > 1000) {
-      return 'Horas no válidas';
-    }
-  }
-
-  return null;
+// Revisa si el usuario tiene permiso para aprobar cursos.
+function puedeAprobar(usuario) {
+    return [ROLES.ADMINISTRADOR, ROLES.DESARROLLO].includes(usuario.rol);
 }
 
-// Busca un curso por su id.
-function buscar(id) {
-    return cursos.find((curso) => curso._id === id);
+// Los directores solamente pueden consultar los cursos de su escuela.
+function alcance(usuario) {
+    if (usuario.rol === ROLES.DIRECTOR) {
+        return { escuela: usuario.escuela || '__sin_escuela__' };
+    }
+
+    return {};
+}
+
+// Prepara los datos del curso para la respuesta de la API.
+function salida(curso) {
+    const datos = curso.toObject();
+    datos.estado = estadoCurso(datos.estado) || datos.estado;
+
+    return datos;
+}
+
+// Busca un curso por su id, respetando el alcance del usuario.
+async function buscar(req) {
+    return Curso.findOne({
+        _id: req.params.id,
+        ...alcance(req.usuario)
+    });
+}
+
+// Normaliza los campos recibidos antes de guardarlos.
+function normalizarDatos(datos) {
+    if ('codigo' in datos) {
+        datos.codigo = String(datos.codigo ?? '').trim().toUpperCase();
+    }
+
+    for (const campo of ['creditos', 'horas', 'horasExtraclase']) {
+        if (datos[campo] === '') {
+            datos[campo] = null;
+        }
+    }
+
+    if ('estado' in datos) {
+        datos.estado = estadoCurso(datos.estado);
+    }
+
+    return datos;
 }
 
 // GET /api/cursos
 async function listar(req, res) {
 
-    const cursos = await Curso.find({}).sort({ nombre: 1 });
+    const cursos = await Curso.find(alcance(req.usuario)).sort({ nombre: 1 });
 
-    res.json(cursos);
+    res.json(cursos.map(salida));
 }
 
 // GET /api/cursos/:id
 async function obtener(req, res) {
 
-    const curso = await Curso.findById(req.params.id);
+    const curso = await buscar(req);
 
     if (!curso) {
         return res.status(404).json({
@@ -97,23 +72,23 @@ async function obtener(req, res) {
         });
     }
 
-    res.json(curso);
+    res.json(salida(curso));
 }
 
 // POST /api/cursos
 async function crear(req, res) {
     const {
-        escuela, carrera, programa, codigo, generarCodigo, nombre, periodoEcommerce, estado, nombrePowerCampus, descripcion, descripcionCorta, descripcionLarga,
-        metaDescripcion, modalidad,nivel, creditos, horas, horasExtraclase, requisitos, requisitosIndispensables, requisitosDeseables, moneda, tematica,
-        areaSfia, metodologias, descripcionMetodologia, competencias, capacidades, perfiles, perfilIngreso, perfilSalida, casaCertificadora,certificacion,
-        palabrasClave,metadatos
-    } = req.body;
+        escuela,carrera,programa,codigo,generarCodigo,nombre,periodoEcommerce,estado,nombrePowerCampus,descripcion,descripcionCorta,
+        descripcionLarga,metaDescripcion,modalidad,nivel,creditos,horas,horasExtraclase,requisitos,requisitosIndispensables,requisitosDeseables,
+        moneda,tematica,areaSfia,metodologias,descripcionMetodologia,competencias,capacidades,
+        perfiles,perfilIngreso,perfilSalida,casaCertificadora,certificacion,palabrasClave,metadatos
+    } = req.body || {};
 
-    const curso = await Curso.create({
+    const datos = {
         escuela,
         carrera,
         programa,
-        codigo: generarCodigo ? '' : codigo,
+        codigo,
         generarCodigo,
         nombre,
         periodoEcommerce,
@@ -144,42 +119,7 @@ async function crear(req, res) {
         casaCertificadora,
         certificacion,
         palabrasClave,
-        metadatos,
-        fechaModificacionMetadata: metadatos
-            ? new Date()
-            : undefined
-    });
-
-    eventos.avisar('curso', { accion: 'registrado', nombre: curso.nombre });
-    res.status(201).json({
-        mensaje: 'Curso registrado',
-        curso
-    });
-}
-
-// PUT /api/cursos/:id
-async function actualizar(req, res) {
-
-    const cursoAnterior = await Curso.findById(req.params.id);
-
-    if (!cursoAnterior) {
-        return res.status(404).json({
-            mensaje: 'El curso no existe'
-        });
-    }
-
-    const {
-        escuela,carrera,programa,codigo,generarCodigo,nombre,periodoEcommerce,estado,nombrePowerCampus,descripcion,descripcionCorta,descripcionLarga,metaDescripcion,
-        modalidad, nivel, creditos,horas,horasExtraclase,requisitos,requisitosIndispensables,requisitosDeseables,moneda,
-        tematica,areaSfia,metodologias,descripcionMetodologia,competencias,capacidades,perfiles,perfilIngreso,
-        perfilSalida,casaCertificadora,certificacion,palabrasClave,metadatos
-    } = req.body;
-
-    const datos = {
-        escuela,carrera,programa,codigo,generarCodigo,nombre,periodoEcommerce,estado,nombrePowerCampus,descripcion,descripcionCorta,
-        descripcionLarga,metaDescripcion,modalidad,nivel,creditos,horas,horasExtraclase,requisitos,requisitosIndispensables,requisitosDeseables,moneda,
-        tematica,areaSfia,metodologias,descripcionMetodologia,competencias,capacidades,perfiles,
-        perfilIngreso,perfilSalida,casaCertificadora,certificacion,palabrasClave,metadatos
+        metadatos
     };
 
     // Eliminar propiedades que no fueron enviadas.
@@ -189,56 +129,333 @@ async function actualizar(req, res) {
         }
     });
 
-    // Si se solicita generar el código, se guarda vacío.
-    if (generarCodigo === true) {
+    normalizarDatos(datos);
+
+    // Los cursos nuevos se registran como borradores.
+    if (datos.estado !== BORRADOR) {
+        return res.status(400).json({
+            mensaje: 'Los cursos nuevos se registran como borrador'
+        });
+    }
+
+    if (req.usuario.rol === ROLES.DIRECTOR &&
+        (!req.usuario.escuela || datos.escuela !== req.usuario.escuela)) {
+        return res.status(403).json({
+            mensaje: 'Solo puede registrar cursos de su escuela'
+        });
+    }
+
+    // Si se solicita la asignación del código, se guarda vacío.
+    if (datos.generarCodigo) {
         datos.codigo = '';
     }
 
-    // Actualizar la fecha solamente si cambia la metadata.
-    if (metadatos !== undefined &&
-        metadatos !== cursoAnterior.metadatos) {
+    if (datos.codigo && await Curso.exists({ codigo: datos.codigo })) {
+        return res.status(409).json({
+            mensaje: 'Ya existe un curso con este código'
+        });
+    }
 
+    if (datos.metadatos) {
         datos.fechaModificacionMetadata = new Date();
     }
 
-    // Validar el documento completo antes de actualizar.
-    cursoAnterior.set(datos);
-    await cursoAnterior.validate();
+    const curso = await Curso.create(datos);
 
-    const curso = await Curso.findByIdAndUpdate(
-        req.params.id,
-        datos,
-        { returnDocument: 'after', runValidators: true }
-    );
+    res.status(201).json({
+        mensaje: 'Curso registrado como borrador',
+        curso: salida(curso)
+    });
+}
 
-    if (!curso) {
+// PUT /api/cursos/:id
+async function actualizar(req, res) {
+
+    const cursoAnterior = await buscar(req);
+
+    if (!cursoAnterior) {
         return res.status(404).json({
             mensaje: 'El curso no existe'
         });
     }
 
-    eventos.avisar('curso', { accion: 'actualizado', nombre: curso.nombre });
+    const estadoAnterior = estadoCurso(cursoAnterior.estado);
+
+    // Un curso aprobado no se puede editar directamente.
+    if (estadoAnterior === APROBADO) {
+        return res.status(409).json({
+            mensaje: 'Un curso aprobado no se puede editar'
+        });
+    }
+
+    if (!estadoAnterior) {
+        return res.status(400).json({
+            mensaje: 'Estado actual no reconocido'
+        });
+    }
+
+    const {
+        escuela,
+        carrera,
+        programa,
+        codigo,
+        generarCodigo,
+        nombre,
+        periodoEcommerce,
+        estado,
+        nombrePowerCampus,
+        descripcion,
+        descripcionCorta,
+        descripcionLarga,
+        metaDescripcion,
+        modalidad,
+        nivel,
+        creditos,
+        horas,
+        horasExtraclase,
+        requisitos,
+        requisitosIndispensables,
+        requisitosDeseables,
+        moneda,
+        tematica,
+        areaSfia,
+        metodologias,
+        descripcionMetodologia,
+        competencias,
+        capacidades,
+        perfiles,
+        perfilIngreso,
+        perfilSalida,
+        casaCertificadora,
+        certificacion,
+        palabrasClave,
+        metadatos
+    } = req.body || {};
+
+    const datos = {
+        escuela,
+        carrera,
+        programa,
+        codigo,
+        generarCodigo,
+        nombre,
+        periodoEcommerce,
+        estado,
+        nombrePowerCampus,
+        descripcion,
+        descripcionCorta,
+        descripcionLarga,
+        metaDescripcion,
+        modalidad,
+        nivel,
+        creditos,
+        horas,
+        horasExtraclase,
+        requisitos,
+        requisitosIndispensables,
+        requisitosDeseables,
+        moneda,
+        tematica,
+        areaSfia,
+        metodologias,
+        descripcionMetodologia,
+        competencias,
+        capacidades,
+        perfiles,
+        perfilIngreso,
+        perfilSalida,
+        casaCertificadora,
+        certificacion,
+        palabrasClave,
+        metadatos
+    };
+
+    // Eliminar propiedades que no fueron enviadas.
+    Object.keys(datos).forEach(campo => {
+        if (datos[campo] === undefined) {
+            delete datos[campo];
+        }
+    });
+
+    normalizarDatos(datos);
+
+    const estadoSiguiente = Object.hasOwn(datos, 'estado')
+        ? datos.estado
+        : estadoAnterior;
+
+    if (!estadoSiguiente) {
+        return res.status(400).json({
+            mensaje: 'Estado no válido'
+        });
+    }
+
+    // Un curso inactivo debe volver a borrador antes de aprobarse.
+    if (estadoAnterior === INACTIVO && estadoSiguiente === APROBADO) {
+        return res.status(409).json({
+            mensaje: 'Primero reactive el curso como borrador'
+        });
+    }
+
+    if (estadoSiguiente === APROBADO && !puedeAprobar(req.usuario)) {
+        return res.status(403).json({
+            mensaje: 'No tiene permiso para aprobar cursos'
+        });
+    }
+
+    if (estadoSiguiente === APROBADO && !cursoAnterior.revisionSolicitada) {
+        return res.status(409).json({
+            mensaje: 'Primero debe solicitar revisión'
+        });
+    }
+
+    if (req.usuario.rol === ROLES.DIRECTOR &&
+        Object.hasOwn(datos, 'escuela') && datos.escuela !== req.usuario.escuela) {
+        return res.status(403).json({
+            mensaje: 'No puede cambiar la escuela'
+        });
+    }
+
+    // Solo los roles autorizados pueden asignar un código pendiente.
+    if (cursoAnterior.generarCodigo && datos.generarCodigo === false &&
+        !puedeAprobar(req.usuario)) {
+        return res.status(403).json({
+            mensaje: 'El código pendiente lo asigna Desarrollo Curricular o Administrador'
+        });
+    }
+
+    // No se permite modificar un código que ya fue asignado.
+    if (cursoAnterior.codigo && !cursoAnterior.generarCodigo &&
+        ((Object.hasOwn(datos, 'codigo') && datos.codigo !== cursoAnterior.codigo) ||
+        datos.generarCodigo === true)) {
+        return res.status(400).json({
+            mensaje: 'El código asignado no se puede cambiar'
+        });
+    }
+
+    if (datos.generarCodigo === true) {
+        datos.codigo = '';
+    }
+
+    datos.estado = estadoSiguiente;
+
+    // Actualizar la fecha solamente si cambia la metadata.
+    if (metadatos !== undefined && metadatos !== cursoAnterior.metadatos) {
+        datos.fechaModificacionMetadata = new Date();
+    }
+
+    // Validar el documento completo antes de guardar.
+    cursoAnterior.set(datos);
+
+    if (cursoAnterior.codigo && await Curso.exists({
+        _id: { $ne: cursoAnterior._id },
+        codigo: cursoAnterior.codigo
+    })) {
+        return res.status(409).json({
+            mensaje: 'Ya existe un curso con este código'
+        });
+    }
+
+    if (estadoSiguiente === APROBADO &&
+        (cursoAnterior.generarCodigo || !cursoAnterior.codigo)) {
+        return res.status(400).json({
+            mensaje: 'Asigne manualmente un código antes de aprobar'
+        });
+    }
+
+    // Reiniciar la solicitud cuando se inactiva o reactiva el curso.
+    if (estadoAnterior === INACTIVO || estadoSiguiente === INACTIVO) {
+        cursoAnterior.revisionSolicitada = false;
+    }
+
+    if (estadoSiguiente === APROBADO) {
+        cursoAnterior.fechaAprobacion = new Date();
+    }
+
+    // save valida el documento y guarda los cambios en MongoDB.
+    const curso = await cursoAnterior.save();
+
+    // Notificar la aprobación después de guardar el curso.
+    let notificacion = null;
+    let mensaje = 'Curso actualizado';
+
+    if (estadoSiguiente === APROBADO) {
+        try {
+            notificacion = await notificar(salida(curso), true);
+            mensaje += '; ' + resumen(notificacion);
+        } catch (error) {
+            console.error(error.message);
+            mensaje += '; no se pudo enviar la notificación. Reintente desde Reportes.';
+        }
+    }
+
     res.json({
-        mensaje: 'Curso actualizado',
-        curso
+        mensaje,
+        curso: salida(curso),
+        notificacion
     });
 }
 
 // DELETE /api/cursos/:id
 async function eliminar(req, res) {
 
-    const curso = await Curso.findByIdAndDelete(req.params.id);
+    const curso = await buscar(req);
 
     if (!curso) {
         return res.status(404).json({
             mensaje: 'El curso no existe'
         });
     }
-    
-    eventos.avisar('curso', { accion: 'eliminado', nombre: curso.nombre });
+
+    if (estadoCurso(curso.estado) !== BORRADOR) {
+        return res.status(409).json({
+            mensaje: 'Solo se pueden eliminar borradores'
+        });
+    }
+
+    // Verificar que el curso no haya cambiado antes de eliminarlo.
+    const resultado = await Curso.deleteOne({
+        _id: curso._id,
+        __v: curso.__v,
+        estado: curso.estado
+    });
+
+    if (!resultado.deletedCount) {
+        return res.status(409).json({
+            mensaje: 'El curso cambió; actualice la lista'
+        });
+    }
+
     res.json({
         mensaje: 'Curso eliminado'
     });
 }
 
-module.exports = { listar, obtener, crear, actualizar, eliminar };
+// Inactivar un curso aprobado sin modificar su información.
+async function desactivar(req, res) {
+
+    const curso = await buscar(req);
+
+    if (!curso) {
+        return res.status(404).json({
+            mensaje: 'El curso no existe'
+        });
+    }
+
+    if (estadoCurso(curso.estado) !== APROBADO) {
+        return res.status(409).json({
+            mensaje: 'Solo se puede desactivar un curso aprobado'
+        });
+    }
+
+    curso.estado = INACTIVO;
+    curso.revisionSolicitada = false;
+
+    await curso.save();
+
+    res.json({
+        mensaje: 'Curso inactivado',
+        curso: salida(curso)
+    });
+}
+
+module.exports = { listar, obtener, crear, actualizar, eliminar, desactivar, alcance, salida };

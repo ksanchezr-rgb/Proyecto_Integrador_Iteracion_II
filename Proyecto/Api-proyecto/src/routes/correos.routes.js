@@ -1,0 +1,10 @@
+const express = require('express');
+const controlador = require('../controllers/correos.controller');
+const autenticar = require('../middlewares/autenticar');
+const permitir = require('../middlewares/permitir');
+const router = express.Router();
+router.use(autenticar);
+router.get('/curso/:id', permitir('cursos:consultar'), controlador.datos);
+router.post('/confirmacion', permitir('cursos:enviar_revision'), controlador.confirmacion);
+router.post('/resultado', permitir('cursos:notificar'), controlador.resultado);
+module.exports = router;

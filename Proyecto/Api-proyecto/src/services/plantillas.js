@@ -1,0 +1,11 @@
+// Laboratorio 18: dos plantillas HTML y texto simple, sin puntuaciones.
+function escapar(valor) { return String(valor ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function plantilla(curso, escuela, nombre, aprobado, observaciones = '') {
+    const titulo = aprobado ? 'Confirmación de aprobación de curso' : 'Solicitud de revisión de curso';
+    const detalle = aprobado ? 'Desarrollo Curricular ha aprobado el curso.' : 'El curso está pendiente de revisión curricular.';
+    const datos = [['Código', curso.codigo || 'Pendiente de asignación manual'], ['Curso', curso.nombre], ['Escuela', escuela], ['Estado', curso.estado]];
+    const filas = datos.map(([k,v]) => `<tr><th scope="row" style="padding:9px;text-align:left;border-bottom:1px solid #ddd">${escapar(k)}</th><td style="padding:9px;border-bottom:1px solid #ddd">${escapar(v)}</td></tr>`).join('');
+    const html = `<!DOCTYPE html><html lang="es"><body style="margin:0;background:#f2f4f7;font-family:Arial,sans-serif;color:#243247"><table role="presentation" width="100%" style="max-width:600px;margin:auto;background:white;border-collapse:collapse"><tr><td style="background:#084599;color:white;padding:20px;font-weight:bold">CENFOTEC | Desarrollo Curricular</td></tr><tr><td style="padding:24px"><h1 style="font-size:22px;color:#084599">${titulo}</h1><p>Hola, ${escapar(nombre)}:</p><p>${detalle}</p><table width="100%" style="border-collapse:collapse">${filas}</table>${observaciones ? `<p><strong>Observaciones:</strong> ${escapar(observaciones)}</p>` : ''}<p style="padding:12px;background:${aprobado?'#e5f3e9':'#fff4dc'}">${aprobado?'Curso aprobado':'Pendiente de revisión'}</p></td></tr><tr><td style="padding:16px;color:#526070;font-size:12px">Notificación del sistema de Desarrollo Curricular. No es necesario responder.</td></tr></table></body></html>`;
+    return { asunto: titulo + ': ' + String(curso.nombre).replace(/[\r\n]/g,' '), html, texto: `Hola, ${nombre}:\n${detalle}\n${datos.map(([k,v])=>`${k}: ${v}`).join('\n')}\n${observaciones ? 'Observaciones: '+observaciones : ''}` };
+}
+module.exports = { confirmacion: (c,e,n,o)=>plantilla(c,e,n,false,o), resultado: (c,e,n,o)=>plantilla(c,e,n,true,o) };

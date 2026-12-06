@@ -4,7 +4,6 @@ const express = require('express');
 const cors = require('cors');
 const conectarDB = require('./db');
 
-const estadosCursoRoutes = require('./routes/estadosCurso.routes');
 const carrerasRoutes = require('./routes/carreras.routes');
 const metodologiasRoutes = require('./routes/metodologias.routes');
 const certificacionesRoutes = require('./routes/certificaciones.routes');
@@ -12,11 +11,11 @@ const usuariosRoutes = require('./routes/usuarios.routes');
 const sesionRoutes = require('./routes/sesion.routes');
 const areaSfiaRoutes = require('./routes/area_sfia.routes');
 const tematicasRoutes = require('./routes/tematicas.routes');
-//const nivelesRoutes = require('./routes/niveles.routes');
+const nivelesRoutes = require('./routes/niveles.routes');
 const escuelasRoutes = require('./routes/escuelas.routes');
+const correosRoutes = require('./routes/correos.routes');
+const { BORRADOR, APROBADO, INACTIVO } = require('./config/estadosCurso');
 const cursosRoutes = require('./routes/cursos.routes');
-const eventosRoutes = require('./routes/eventos.routes');
-
 
 const rutaNoEncontrada = require('./middlewares/rutaNoEncontrada');
 const manejarErrores = require('./middlewares/manejarErrores');
@@ -48,11 +47,14 @@ app.use('/api/sesion', sesionRoutes);
 app.use('/api/area_sfia', areaSfiaRoutes);
 app.use('/api/area-sfia', areaSfiaRoutes);
 app.use('/api/tematicas', tematicasRoutes);
-//app.use('/api/niveles', nivelesRoutes);
+app.use('/api/niveles', nivelesRoutes);
 app.use('/api/escuelas', escuelasRoutes);
 app.use('/api/cursos', cursosRoutes);
-app.use('/api/estados-curso', estadosCursoRoutes);
-app.use('/api/eventos', eventosRoutes);
+app.use('/api/correos', correosRoutes);
+// Catálogos fijos
+app.get('/api/estados-curso', (req,res)=>res.json([BORRADOR,APROBADO,INACTIVO].map(nombre=>({nombre}))));
+app.get('/api/modalidades', (req,res)=>res.json(['Virtual','Presencial','Híbrida'].map(nombre=>({nombre}))));
+app.get('/api/monedas', (req,res)=>res.json([{nombre:'DOLARES',simbolo:'$'},{nombre:'COLONES',simbolo:'₡'}]));
 
 // 5. Manejo de errores.
 app.use(rutaNoEncontrada);

@@ -1,6 +1,7 @@
 // usuarios.controller.js: recibe las peticiones de /api/usuarios y responde.
 const Usuario = require('../models/Usuario');
 const usuarios = require('../data/usuarios');
+const { ROLES } = require('../config/roles');
 
 const OBLIGATORIOS = {
   nombre: 'Falta el nombre',
@@ -120,6 +121,10 @@ async function crear(req, res) {
 
 
 async function actualizar(req, res) {
+  // No permitir que una cuenta se otorgue permisos de aprobación a sí misma.
+  if (req.usuario?.rol !== ROLES.ADMINISTRADOR) {
+    for (const campo of ['rol', 'escuela', 'activo']) delete req.body[campo];
+  }
   const {
     nombre,
     primerApellido,

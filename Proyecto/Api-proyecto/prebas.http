@@ -860,3 +860,47 @@ Content-Type: application/json
   "nacionalidad": "Francés",
   "biografia": "Escritor y aviador."
 }
+### LOGIN Administrador
+POST {{api}}/sesion
+Content-Type: application/json
+
+{"correo":"admin@ucenfotec.ac.cr","contrasena":"Admin123"}
+
+### LOGIN Director
+POST {{api}}/sesion
+Content-Type: application/json
+
+{"correo":"director@ucenfotec.ac.cr","contrasena":"Director123"}
+
+### LOGIN Desarrollo Curricular
+POST {{api}}/sesion
+Content-Type: application/json
+
+{"correo":"curricular@ucenfotec.ac.cr","contrasena":"Curricular123"}
+
+### LOGIN Rectoría
+POST {{api}}/sesion
+Content-Type: application/json
+
+{"correo":"rectoria@ucenfotec.ac.cr","contrasena":"Rectoria123"}
+
+### LOGIN Vicerrectoría
+POST {{api}}/sesion
+Content-Type: application/json
+
+{"correo":"vicerrectoria@ucenfotec.ac.cr","contrasena":"Vicerrectoria123"}
+
+### CHECK 1: leer niveles
+GET {{api}}/niveles
+
+### CHECK 2: crear nivel
+POST {{api}}/niveles
+Content-Type: application/json
+
+{"codigo":"77","nombre":"Prueba permisos","descripcion":"d","nivel":"Básico"}
+
+### CHECK 3: listar usuarios
+GET {{api}}/usuarios
+
+### CHECK 4: cerrar sesión
+DELETE {{api}}/sesion

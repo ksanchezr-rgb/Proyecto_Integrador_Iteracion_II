@@ -127,29 +127,48 @@ a.btn_cancelar {
     display: block;
 }
  
-.grupo {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-    margin: 0 0 20px;
-    padding: 18px 20px 20px;
-    background-color: #ffffff;
-    border: 1px solid #ccc;
-    border-left: 4px solid #084599;
-    border-radius: 4px;
+/* Tarjetas de formulario con distribución responsive de Bootstrap. */
+#pagina_formulario_curso .cursos_contenedor {
+    width: min(94%, 1200px);
+    padding: clamp(16px, 3vw, 32px);
+    margin: 32px auto;
+    background: #f6f8fb;
+    border-color: #dce4ef;
+    border-radius: 12px;
 }
- 
+.grupo {
+    min-width: 0;
+    margin: 0 0 22px;
+    padding: 20px;
+    background-color: #ffffff;
+    border: 1px solid #dce4ef;
+    border-left: 4px solid #084599;
+    border-radius: 8px;
+}
 .grupo legend {
-    padding: 0 8px;
-    font-size: 1rem;
-    font-weight: bold;
+    float: none;
+    width: 100%;
+    padding: 0 0 10px;
+    margin: 0 0 14px;
+    border-bottom: 1px solid #e4eaf2;
+    font-size: 1.05rem;
+    font-weight: 700;
     color: #084599;
 }
- 
-.grupo .campo_completo {
-    grid-column: 1 / -1;
+.grupo .campo { min-width: 0; }
+.grupo .etiqueta { display: block; margin-bottom: 6px; }
+.grupo .entrada { min-height: 40px; border-radius: 6px; }
+.grupo textarea.entrada { resize: vertical; }
+.grupo .error:not(:empty) { display: block; margin-top: 4px; }
+.grupo .check_linea { margin-top: 8px; align-items: flex-start; }
+.grupo .check_linea input { flex-shrink: 0; }
+.acciones_formulario { padding-top: 12px; border-top: 1px solid #dce4ef; }
+@media (max-width: 575px) {
+    #pagina_formulario_curso .cursos_contenedor { margin: 16px auto; }
+    .grupo { padding: 14px; }
+    .acciones_formulario > * { flex: 1 1 100%; }
 }
- 
+
 .contador {
     margin-top: 3px;
     font-size: 0.75rem;

@@ -63,7 +63,7 @@ function listar() {
             '<td>' + esc(nivel.nivel) + '</td>' +
             '<td>' +
                 '<button type="button" class="btn_tabla" data-accion="editar" data-indice="' + i + '">EDITAR</button>' +
-                '<button type="button" class="btn_eliminar" data-accion="eliminar" data-indice="' + i + '">ELIMINAR</button>' +
+                '<button type="button" class="btn btn-sm btn_eliminar" data-indice="' + i + '">' + 'ELIMINAR' +'</button>' +
             '</td>' +
         '</tr>';
     }

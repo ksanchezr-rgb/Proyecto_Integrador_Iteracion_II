@@ -359,3 +359,40 @@ main {
   font-size: 0.9rem; 
   transition: 0.3s; 
 }
+/* El pie mantiene el ancho del encabezado, también en pantallas pequeñas. */
+.header, .footer_referencia { width: 100%; box-sizing: border-box; }
+@media (max-width: 767px) {
+    .footer_referencia { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 479px) {
+    .footer_referencia { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Footer compacto y uniforme en todas las páginas. */
+body > footer.footer_referencia {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    align-self: stretch;
+    margin-top: auto;
+    padding: 16px 4% !important;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+.footer_referencia .footer_columna p,
+.footer_referencia .footer_columna h2,
+.footer_referencia .footer_columna h3 {
+    margin: 0 0 4px;
+    font-size: inherit;
+    line-height: inherit;
+}
+.footer_referencia .footer_columna ul {
+    margin: 0;
+    padding: 0;
+}
+.footer_referencia .footer_columna ul li { margin-bottom: 4px !important; }
+.footer_referencia .footer_redes { flex-wrap: wrap; gap: 8px; }
+.footer_referencia .footer_redes a { width: 30px; height: 30px; }
+
+.footer_referencia { gap: 20px; }

@@ -111,11 +111,11 @@ function listar() {
             '<td>' + esc(carrera.nombre) + '</td>' +
             '<td>' + esc(nombreEscuela) + '</td>' +
             '<td class="acciones">' +
-                '<button type="button" class="btn_tabla" data-indice="' +
+                '<button type="button" class="btn btn-sm btn_tabla" data-indice="' +
                 i + '">' +
                     'EDITAR' +
                 '</button>' +
-                '<button type="button" class="btn_eliminar" data-indice="' +
+                '<button type="button" class="btn btn-sm btn_eliminar" data-indice="' +
                 i + '">' +
                     'ELIMINAR' +
                 '</button>' +

@@ -96,11 +96,11 @@ function filaCurso(curso, catalogos) {
     html += '<td>' + esc(carrera) + '</td>';
     html += '<td>' + esc(tematica) + '</td>';
     html += '<td><span class="estado ' + claseEstado(curso.estado) + '">' + esc(curso.estado) + '</span></td>';
-    html += '<td><button type="button" class="btn_tabla" data-id="' + esc(curso._id) + '" aria-expanded="' + abierto + '">' + (abierto ? 'OCULTAR' : 'VER') + '</button></td>';
+    html += '<td><button type="button" class="btn btn-sm btn_tabla" data-id="' + esc(curso._id) + '" aria-expanded="' + abierto + '">' + (abierto ? 'OCULTAR' : 'VER') + '</button></td>';
     html += '<td class="acciones">' +
-    '<button type="button" class="btn_tabla" data-editar="' +
+    '<button type="button" class="btn btn-sm btn_tabla" data-editar="' +
         esc(curso._id) + '">EDITAR</button>' +
-    '<button type="button" class="btn_eliminar" data-eliminar="' +
+    '<button type="button" class="btn btn-sm btn_eliminar" data-eliminar="' +
         esc(curso._id) + '">ELIMINAR</button>' +
     '</td>';
     html += '</tr>';

@@ -147,7 +147,8 @@ label.etiqueta,
   border-color: var(--azul-oscuro); 
 }
 
-.btn_tabla {
+.btn_tabla,
+.btn_eliminar {
   background-color: #ffffff;
   color: var(--azul-principal); 
   border: 1px solid var(--azul-principal); 
@@ -156,7 +157,9 @@ label.etiqueta,
 }
 
 .btn_tabla:hover,
-.btn_tabla:focus-visible {
+.btn_tabla:focus-visible,
+.btn_eliminar:hover,
+.btn_eliminar:focus-visible {
   background-color: var(--azul-principal);
   color: #ffffff; 
 }
@@ -209,3 +212,60 @@ label.etiqueta,
   color: #ffffff; 
 }
 
+
+/* Acciones CRUD: mismo tamaño y estilo, sin compartir selectores de eventos. */
+.btn_tabla, .btn_eliminar {
+    padding: 5px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+.acciones .btn { margin: 2px; }
+.acciones { white-space: nowrap; }
+
+/* Header y footer ocupan el mismo ancho disponible. */
+body > .header, body > .footer_referencia {
+    width: 100%;
+    max-width: none;
+    flex-shrink: 0;
+    align-self: stretch;
+    box-sizing: border-box;
+}
+body > .footer_referencia { margin-top: auto; }
+.footer_columna, .contenido-principal, .tabla_contenedor { min-width: 0; }
+.footer_columna { overflow-wrap: anywhere; }
+
+/* Footer compacto y uniforme en todas las páginas. */
+body > footer.footer_referencia {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    align-self: stretch;
+    margin-top: auto;
+    padding: 16px 4% !important;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+.footer_referencia .footer_columna p,
+.footer_referencia .footer_columna h2,
+.footer_referencia .footer_columna h3 {
+    margin: 0 0 4px;
+    font-size: inherit;
+    line-height: inherit;
+}
+.footer_referencia .footer_columna ul {
+    margin: 0;
+    padding: 0;
+}
+.footer_referencia .footer_columna ul li { margin-bottom: 4px !important; }
+.footer_referencia .footer_redes { flex-wrap: wrap; gap: 8px; }
+.footer_referencia .footer_redes a { width: 30px; height: 30px; }
+
+/* Reducir el espacio de Bootstrap únicamente dentro del footer. */
+.footer_referencia > .container-fluid { padding-inline: 0; }
+.footer_referencia > .container-fluid > .row {
+    --bs-gutter-x: 20px;
+    --bs-gutter-y: 12px;
+}

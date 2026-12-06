@@ -50,7 +50,7 @@ function listar() {
             '<td>' + esc(a.descripcion) + '</td>' +
             '<td class="acciones">' +
             '<button type="button" class="btn_tabla" data-indice="' + i + '">' + 'EDITAR' + '</button>' +
-            '<button type="button" class="btn_eliminar" data-indice="' + i + '">' + 'ELIMINAR' + '</button>' +
+            '<button type="button" class="btn btn-sm btn_eliminar" data-indice="' + i + '">' + 'ELIMINAR' +'</button>' +
             '</td>' +
             '</tr>';
     }

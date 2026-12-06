@@ -3,6 +3,7 @@
 const COLUMNAS = 8;
 let cursos = [];
 let catalogos;
+let usuarioCurso;
  
 // Cada pestaña es solo un filtro sobre la misma lista guardada en localStorage
 const FILTROS_PESTANA = {
@@ -38,7 +39,7 @@ function aviso(texto, tipo) {
 }
  
 function claseEstado(estado) {
-    return 'estado_' + normalizar(estado).replace(/\s+/g, '-');
+    return 'estado_' + (estado === ESTADO_PRODUCCION ? 'produccion' : estado === ESTADO_INACTIVO ? 'inactivo' : 'desarrollo');
 }
  
 function dato(titulo, valor) {
@@ -97,12 +98,19 @@ function filaCurso(curso, catalogos) {
     html += '<td>' + esc(tematica) + '</td>';
     html += '<td><span class="estado ' + claseEstado(curso.estado) + '">' + esc(curso.estado) + '</span></td>';
     html += '<td><button type="button" class="btn btn-sm btn_tabla" data-id="' + esc(curso._id) + '" aria-expanded="' + abierto + '">' + (abierto ? 'OCULTAR' : 'VER') + '</button></td>';
-    html += '<td class="acciones">' +
-    '<button type="button" class="btn btn-sm btn_tabla" data-editar="' +
-        esc(curso._id) + '">EDITAR</button>' +
-    '<button type="button" class="btn btn-sm btn_eliminar" data-eliminar="' +
-        esc(curso._id) + '">ELIMINAR</button>' +
-    '</td>';
+    const rol = usuarioCurso?.rol;
+    const gestor = ['administrador','director_escuela','desarrollo_curricular'].includes(rol);
+    const director = ['administrador','director_escuela'].includes(rol);
+    const aprobador = ['administrador','desarrollo_curricular'].includes(rol);
+    const btn = (accion, texto) => '<button type="button" class="btn btn-sm btn_tabla" data-'+accion+'="'+esc(curso._id)+'">'+texto+'</button>';
+    html += '<td class="acciones">';
+    if (gestor && curso.estado !== ESTADO_PRODUCCION) html += btn('editar','EDITAR');
+    if (director && curso.estado === ESTADO_BORRADOR) {
+        html += btn('eliminar','ELIMINAR');
+        html += btn('revision',curso.revisionSolicitada?'REENVIAR REVISIÓN':'SOLICITAR REVISIÓN');
+    }
+    if (aprobador && curso.estado === ESTADO_PRODUCCION) html += btn('inactivar','INACTIVAR');
+    html += '</td>';
     html += '</tr>';
 
     if (abierto) {
@@ -185,6 +193,16 @@ function cambiarPestana(clave) {
 }
  
 function mostrarAvisoDeRegistro() {
+    const mensajeGuardado = sessionStorage.getItem('avisoCurso');
+    if (mensajeGuardado) { sessionStorage.removeItem('avisoCurso'); aviso(mensajeGuardado,'exito'); }
+    const vistas = sessionStorage.getItem('vistasCurso');
+    sessionStorage.removeItem('vistasCurso');
+    if (vistas) {
+        const caja = document.createElement('div'); caja.className='alert alert-info';
+        caja.textContent='Correos de aprobación: ';
+        try { JSON.parse(vistas).forEach((url,i)=>{const u=new URL(url);if(u.protocol!=='https:'||!(u.hostname==='ethereal.email'||u.hostname.endsWith('.ethereal.email')))return;const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.className='me-3';a.textContent='Ver correo '+(i+1);caja.append(a);}); } catch(e) {}
+        document.getElementById('aviso').after(caja);
+    }
     const parametros = new URLSearchParams(window.location.search);
     if (parametros.get('registrado') === '1' || parametros.get('modificado') === '1') {
         aviso(parametros.get('modificado') === '1' ? 'Curso modificado correctamente.' : 'Curso registrado correctamente.', 'exito');
@@ -234,6 +252,16 @@ document.querySelectorAll('.pestana').forEach(function (boton) {
  
 cuerpoTabla.addEventListener('click', function (evento) {
 
+    const revision = evento.target.closest('[data-revision]');
+    if (revision) { location.href = 'reportes.html?curso='+encodeURIComponent(revision.dataset.revision); return; }
+    const inactivar = evento.target.closest('[data-inactivar]');
+    if (inactivar) {
+        if (!confirm('¿Marcar este curso como inactivo?')) return;
+        inactivar.disabled = true;
+        pedirApi('POST','/cursos/'+encodeURIComponent(inactivar.dataset.inactivar)+'/inactivar')
+            .then(r=>{aviso(r.mensaje,'exito');return cargarCursos();}).catch(e=>{aviso(e.message,'error');inactivar.disabled=false;});
+        return;
+    }
     const botonEditar = evento.target.closest('[data-editar]');
 
     if (botonEditar) {
@@ -276,6 +304,8 @@ cuerpoTabla.addEventListener('click', function (evento) {
 });
 async function inicializar() {
     try {
+        usuarioCurso = (await pedirApi("GET","/sesion")).usuario;
+        document.getElementById("btn_registrar").hidden = !["administrador","director_escuela"].includes(usuarioCurso.rol);
         catalogos = await leerCatalogos();
         await cargarCursos();
         mostrarAvisoDeRegistro();

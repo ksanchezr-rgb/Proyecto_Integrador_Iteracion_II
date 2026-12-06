@@ -257,13 +257,44 @@ function activarContador(idCampo, idContador, maximo) {
     actualizar();
 }
  
+/* ---------- Navegación y errores de pestañas ---------- */
+const pestanasCurso = Array.from(formularioCurso.querySelectorAll('[data-bs-toggle="tab"]'));
+const panelesCurso = document.getElementById('paneles_curso');
+const anteriorCurso = document.getElementById('tab_anterior');
+const siguienteCurso = document.getElementById('tab_siguiente');
+function activarPestana(pestana) {
+    if (pestana) bootstrap.Tab.getOrCreateInstance(pestana).show();
+}
+function actualizarNavegacion() {
+    const indice = pestanasCurso.findIndex(p => p.classList.contains('active'));
+    anteriorCurso.disabled = indice <= 0;
+    siguienteCurso.disabled = indice >= pestanasCurso.length - 1;
+    document.getElementById('paso_curso').textContent = `${indice + 1} de ${pestanasCurso.length}`;
+    panelesCurso.scrollTop = 0;
+}
+pestanasCurso.forEach(p => p.addEventListener('shown.bs.tab', actualizarNavegacion));
+anteriorCurso.addEventListener('click', () => activarPestana(pestanasCurso[pestanasCurso.findIndex(p => p.classList.contains('active')) - 1]));
+siguienteCurso.addEventListener('click', () => activarPestana(pestanasCurso[pestanasCurso.findIndex(p => p.classList.contains('active')) + 1]));
+actualizarNavegacion();
+function actualizarPestanasError() {
+    pestanasCurso.forEach(p => {
+        const panel = document.getElementById(p.getAttribute('aria-controls'));
+        const tieneError = !!panel.querySelector('.invalida') || Array.from(panel.querySelectorAll('.error')).some(e => e.textContent.trim());
+        p.classList.toggle('pestana-error', tieneError);
+        p.querySelector('.marca-error').hidden = !tieneError;
+    });
+}
+function campoDeError(id) {
+    return document.getElementById(id) || (id === 'metodologias' ? document.getElementById('lista_metodologias') : null);
+}
 /* ---------- Errores por campo (en rojo) ---------- */
  
 function limpiarError(id) {
     const mensaje = document.getElementById('error_' + id);
-    const campo = document.getElementById(id);
+    const campo = campoDeError(id);
     if (mensaje) { mensaje.textContent = ''; }
-    if (campo) { campo.classList.remove('invalida'); }
+    if (campo) { campo.classList.remove('invalida'); campo.removeAttribute('aria-invalid'); }
+    actualizarPestanasError();
 }
  
 function limpiarErrores() {
@@ -271,17 +302,22 @@ function limpiarErrores() {
     document.getElementById('error_formulario').textContent = '';
 }
  
-function mostrarErrores(errores) {
+function mostrarErrores(errores, enfocar = true) {
     errores.forEach(function (error) {
         const mensaje = document.getElementById('error_' + error.id);
-        const campo = document.getElementById(error.id);
+        const campo = campoDeError(error.id);
         if (mensaje) { mensaje.textContent = error.mensaje; }
-        if (campo) { campo.classList.add('invalida'); }
+        if (campo) { campo.classList.add('invalida'); campo.setAttribute('aria-invalid', 'true'); }
     });
  
     document.getElementById('error_formulario').textContent = 'Revise los campos marcados antes de guardar el curso.';
-    const primerCampo = document.getElementById(errores[0].id);
-    if (primerCampo) { primerCampo.focus(); }
+    actualizarPestanasError();
+    const primerCampo = campoDeError(errores[0].id);
+    if (primerCampo && enfocar) {
+        const panel = primerCampo.closest('.tab-pane');
+        if (panel) activarPestana(document.getElementById(panel.getAttribute('aria-labelledby')));
+        primerCampo.focus();
+    }
 }
  
 /* ---------- Lectura y validación ---------- */
@@ -409,6 +445,11 @@ function validar(datos) {
         agregarError('creditos', 'Los créditos deben ser un número entero entre 1 y 30.');
     }
  
+    if (datos.horas === '') {
+        agregarError('horas', 'Ingrese las horas del curso.');
+    } else if (!enteroEnRango(datos.horas, 1, 1000)) {
+        agregarError('horas', 'Las horas deben ser un número entero entre 1 y 1000.');
+    }
     if (datos.horasExtraclase !== '') {
 
     const horasExtraclase = Number(datos.horasExtraclase);
@@ -441,6 +482,7 @@ function validar(datos) {
  
 async function guardarCurso(evento) {
     evento.preventDefault();
+    intentoGuardar = true;
     limpiarErrores();
 
     const datos = leerDatos();
@@ -474,7 +516,18 @@ async function guardarCurso(evento) {
         ? undefined
         : Number(datos.horasExtraclase)
 };
-
+    // El formulario original preparaba el objeto, pero no enviaba la petición.
+    const boton = document.getElementById('btn_guardar');
+    boton.disabled = true;
+    try {
+        await pedirApi(idCursoEditando === null ? 'POST' : 'PUT',
+            idCursoEditando === null ? '/cursos' : '/cursos/' + encodeURIComponent(idCursoEditando), cursoNuevo);
+        window.location.href = 'cursos.html';
+    } catch (error) {
+        document.getElementById('error_formulario').textContent = error.message;
+    } finally {
+        boton.disabled = false;
+    }
 }
  
 /* ---------- Eventos ---------- */
@@ -487,9 +540,16 @@ casillaGenerarCodigo.addEventListener('change', function () {
  
 selectEscuela.addEventListener('change', actualizarCarreras);
  
-// Al corregir un campo se quita su mensaje de error
-formularioCurso.addEventListener('input', evento => { if (evento.target.id) { limpiarError(evento.target.id); } });
-formularioCurso.addEventListener('change', evento => { if (evento.target.id) { limpiarError(evento.target.id); } });
+// Después del primer intento, actualizar los indicadores al corregir datos.
+let intentoGuardar = false;
+function revisarCorreccion(evento) {
+    if (!intentoGuardar || !catalogos || !evento.target.matches('input, select, textarea')) return;
+    limpiarErrores();
+    const errores = validar(leerDatos());
+    if (errores.length) mostrarErrores(errores, false);
+}
+formularioCurso.addEventListener('input', revisarCorreccion);
+formularioCurso.addEventListener('change', revisarCorreccion);
 formularioCurso.addEventListener('submit', guardarCurso);
  
 async function inicializar() {

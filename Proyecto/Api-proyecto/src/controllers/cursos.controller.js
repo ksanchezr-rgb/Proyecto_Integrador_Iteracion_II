@@ -1,5 +1,6 @@
 // cursos.controller.js: recibe las peticiones de cursos.
 const Curso = require('../models/Curso');
+const eventos = require('../services/eventos');
 const cursos = require('../data/cursos');
 
 // Mensajes para los campos obligatorios.
@@ -149,6 +150,7 @@ async function crear(req, res) {
             : undefined
     });
 
+    eventos.avisar('curso', { accion: 'registrado', nombre: curso.nombre });
     res.status(201).json({
         mensaje: 'Curso registrado',
         curso
@@ -215,6 +217,7 @@ async function actualizar(req, res) {
         });
     }
 
+    eventos.avisar('curso', { accion: 'actualizado', nombre: curso.nombre });
     res.json({
         mensaje: 'Curso actualizado',
         curso
@@ -231,7 +234,8 @@ async function eliminar(req, res) {
             mensaje: 'El curso no existe'
         });
     }
-
+    
+    eventos.avisar('curso', { accion: 'eliminado', nombre: curso.nombre });
     res.json({
         mensaje: 'Curso eliminado'
     });

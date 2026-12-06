@@ -4,6 +4,7 @@ const express = require('express');
 const cors = require('cors');
 const conectarDB = require('./db');
 
+const estadosCursoRoutes = require('./routes/estadosCurso.routes');
 const carrerasRoutes = require('./routes/carreras.routes');
 const metodologiasRoutes = require('./routes/metodologias.routes');
 const certificacionesRoutes = require('./routes/certificaciones.routes');
@@ -14,6 +15,8 @@ const tematicasRoutes = require('./routes/tematicas.routes');
 //const nivelesRoutes = require('./routes/niveles.routes');
 const escuelasRoutes = require('./routes/escuelas.routes');
 const cursosRoutes = require('./routes/cursos.routes');
+const eventosRoutes = require('./routes/eventos.routes');
+
 
 const rutaNoEncontrada = require('./middlewares/rutaNoEncontrada');
 const manejarErrores = require('./middlewares/manejarErrores');
@@ -48,6 +51,8 @@ app.use('/api/tematicas', tematicasRoutes);
 //app.use('/api/niveles', nivelesRoutes);
 app.use('/api/escuelas', escuelasRoutes);
 app.use('/api/cursos', cursosRoutes);
+app.use('/api/estados-curso', estadosCursoRoutes);
+app.use('/api/eventos', eventosRoutes);
 
 // 5. Manejo de errores.
 app.use(rutaNoEncontrada);

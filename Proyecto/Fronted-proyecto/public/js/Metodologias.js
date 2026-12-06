@@ -71,7 +71,6 @@ async function cargarMetodologias() {
         aviso(error.message, 'error');
         document.getElementById('tablaMetodologiasBody').innerHTML =
         '<tr><td colspan="4" class="vacio text-center text-danger py-3">' +
-        esc(error.message || 'No se pudieron cargar los datos.') +
         '</td></tr>';
 		document.getElementById('conteo').textContent = 'Mostrando 0 de 0 metodologías';
     }
@@ -151,6 +150,10 @@ async function guardarMetodologia(evento) {
 
     } catch (error) {
         aviso(error.message, 'error');
+        document.getElementById('cuerpo_tabla').innerHTML =
+        '<tr><td colspan="4" class="vacio text-center text-danger py-3">' 
+        '</td></tr>';
+        document.getElementById('conteo').textContent = 'Mostrando 0 de 0 registros';
     }
 }
 
@@ -172,8 +175,7 @@ async function eliminarMetodologia(metodologia) {
     } catch (error) {
         aviso(error.message, 'error');
         document.getElementById('tablaMetodologiasBody').innerHTML =
-        '<tr><td colspan="4" class="vacio text-center py-3">' +
-        esc(error.message) +
+        '<tr><td colspan="4" class="vacio text-center py-3">'
         '</td></tr>';
         document.getElementById('conteo').textContent = 'Mostrando 0 de 0 registros';
     }

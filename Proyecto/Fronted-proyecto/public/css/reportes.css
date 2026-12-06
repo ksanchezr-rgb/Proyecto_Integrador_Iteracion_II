@@ -1,7 +1,10 @@
-.imagen-construccion{
-    width: 900px;
-    max-width: 100%;
-    height: auto;
-    display: block;
-    margin: 20px auto;  
-}
+/* Reportes integrados en la página, con la estética de catálogos y cursos. */
+.reportes h1, .reportes h2 { color: var(--azul-principal, #084599); }
+.reportes .form-label { font-weight: 600; font-size: .9rem; margin-bottom: .35rem; }
+.reportes-tabs .nav-link { color: #536274; border: 0; border-bottom: 3px solid transparent; border-radius: 0; }
+.reportes-tabs .nav-link.active { color: var(--azul-principal, #084599); font-weight: 700; border-bottom-color: var(--azul-principal, #084599); }
+.reportes .btn-reporte { background: var(--azul-principal, #084599); border-color: var(--azul-principal, #084599); color: white; }
+.reportes .btn-reporte:hover, .reportes .btn-reporte:focus-visible { background: var(--azul-oscuro, #03265a); color:white; }
+.reportes .btn-reporte:disabled { opacity: .65; color:white; }
+.reportes [hidden] { display:none !important; }
+@media(max-width: 767px) { .reportes .criterio { border-bottom:1px solid #dee2e6; padding-bottom:.75rem; } }

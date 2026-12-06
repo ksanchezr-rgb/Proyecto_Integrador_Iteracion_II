@@ -1,8 +1,9 @@
 /* ===== DATOS Y UTILIDADES COMPARTIDAS: cursos.html y formulario_curso.html ===== */
 
 // "Pendientes de ejecución": cursos que todavía no están en producción ni inactivos (nombres según el catálogo de estados).
-const ESTADOS_PENDIENTES = ['Borrador', 'Desarrollo', 'Aprobado'];
-const ESTADO_PRODUCCION = 'Producción';
+const ESTADOS_PENDIENTES = ['Desarrollo / Borrador'];
+const ESTADO_PRODUCCION = 'Producción / Aprobado';
+const ESTADO_BORRADOR = 'Desarrollo / Borrador';
 const ESTADO_INACTIVO = 'Inactivo';
 
 function esc(texto) {

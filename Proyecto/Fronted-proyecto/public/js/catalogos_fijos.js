@@ -6,10 +6,10 @@ function sembrarCatalogo(clave, listaInicial) {
     localStorage.setItem(clave, JSON.stringify(listaInicial));
 }
 
-const nombresEstadosIniciales = ['Desarrollo', 'Producción', 'Inactivo', 'Borrador', 'Aprobado'];
+const nombresEstadosIniciales = ['Desarrollo / Borrador', 'Producción / Aprobado', 'Inactivo'];
 const nombresModalidadesIniciales = ['Virtual', 'Presencial', 'Híbrida'];
 const monedasIniciales = [{ nombre: 'DOLARES', simbolo: '$' }, { nombre: 'COLONES', simbolo: '₡' }];
 
-sembrarCatalogo('estado_curso', nombresEstadosIniciales.map(nombre => ({ nombre: nombre })));
+localStorage.setItem('estado_curso', JSON.stringify(nombresEstadosIniciales.map(nombre => ({ nombre: nombre }))));
 sembrarCatalogo('modalidad', nombresModalidadesIniciales.map(nombre => ({ nombre: nombre })));
 sembrarCatalogo('moneda', monedasIniciales);

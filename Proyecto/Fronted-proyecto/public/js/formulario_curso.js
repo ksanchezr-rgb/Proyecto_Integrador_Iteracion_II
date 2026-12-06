@@ -7,6 +7,8 @@ const selectEscuela = document.getElementById('escuela');
 const selectCarrera = document.getElementById('carrera');
 const idCursoEditando = new URLSearchParams(window.location.search).get('editar');
 let cursoEditando = null;
+let usuarioCurso;
+let formularioListo = false;
  
 const CAMPOS_CON_ERROR = [
     'escuela', 'carrera', 'programa', 'periodo_ecommerce',
@@ -413,6 +415,7 @@ function validar(datos) {
         if (!carreraElegida || carreraElegida.escuela !== datos.escuela) { agregarError('carrera', 'La carrera no pertenece a la escuela seleccionada.'); }
     }
  
+    if (datos.estado === ESTADO_PRODUCCION && datos.generarCodigo) agregarError('codigo','Asigne manualmente el código antes de aprobar.');
     if (!datos.generarCodigo) {
         if (datos.codigo === '') {
             agregarError('codigo', 'Ingrese el código del curso o solicite su generación a Desarrollo Curricular.');
@@ -471,7 +474,7 @@ function validar(datos) {
  
     // En estado Borrador solo son obligatorios escuela, código y nombre: los demás campos pueden quedar vacíos
     // (si se llenan, igual se validan).
-    if (datos.estado === 'Borrador') {
+    if (datos.estado !== ESTADO_PRODUCCION) {
         const opcionalesEnBorrador = { modalidad: datos.modalidad, nivel: datos.nivel, creditos: datos.creditos, horas: datos.horas, moneda: datos.moneda, tematica: datos.tematica };
         return errores.filter(error => !(error.id in opcionalesEnBorrador && opcionalesEnBorrador[error.id] === ''));
     }
@@ -482,6 +485,7 @@ function validar(datos) {
  
 async function guardarCurso(evento) {
     evento.preventDefault();
+    if (!formularioListo || document.getElementById('btn_guardar').disabled) return;
     intentoGuardar = true;
     limpiarErrores();
 
@@ -491,9 +495,9 @@ async function guardarCurso(evento) {
     if (errores.length > 0) {
         mostrarErrores(errores);
 
-        if (datos.estado === 'Borrador') {
+        if (datos.estado !== ESTADO_PRODUCCION) {
             document.getElementById('error_formulario').textContent =
-                'El curso está en estado Borrador: debe rellenar primero los campos obligatorios marcados en rojo para poder guardarlo.';
+                'Revise los campos marcados en rojo antes de guardar.';
         }
 
         return;
@@ -520,8 +524,10 @@ async function guardarCurso(evento) {
     const boton = document.getElementById('btn_guardar');
     boton.disabled = true;
     try {
-        await pedirApi(idCursoEditando === null ? 'POST' : 'PUT',
+        const respuesta = await pedirApi(idCursoEditando === null ? 'POST' : 'PUT',
             idCursoEditando === null ? '/cursos' : '/cursos/' + encodeURIComponent(idCursoEditando), cursoNuevo);
+        sessionStorage.setItem('avisoCurso', respuesta.mensaje);
+        if (respuesta.notificacion?.vistasPrevias?.length) sessionStorage.setItem('vistasCurso', JSON.stringify(respuesta.notificacion.vistasPrevias));
         window.location.href = 'cursos.html';
     } catch (error) {
         document.getElementById('error_formulario').textContent = error.message;
@@ -536,6 +542,9 @@ casillaGenerarCodigo.addEventListener('change', function () {
     campoCodigo.disabled = casillaGenerarCodigo.checked;
     if (casillaGenerarCodigo.checked) { campoCodigo.value = ''; }
     limpiarError('codigo');
+});
+document.getElementById('estado').addEventListener('change', function () {
+    if (this.value===ESTADO_PRODUCCION && cursoEditando?.generarCodigo && ['administrador','desarrollo_curricular'].includes(usuarioCurso?.rol)) { casillaGenerarCodigo.checked=false; campoCodigo.disabled=false; campoCodigo.readOnly=false; }
 });
  
 selectEscuela.addEventListener('change', actualizarCarreras);
@@ -558,11 +567,32 @@ async function inicializar() {
     selectEscuela.disabled = true;
 
     try {
+        usuarioCurso = (await pedirApi("GET","/sesion")).usuario;
+        if (!["administrador","director_escuela","desarrollo_curricular"].includes(usuarioCurso.rol) || (idCursoEditando===null && usuarioCurso.rol==="desarrollo_curricular")) throw new Error("No tiene permiso para usar este formulario");
         catalogos = await leerCatalogos();
         cursos = await pedirApi('GET', '/cursos');
 
         cargarListas();
         iniciarModoModificar();
+        const aprobador = ['administrador','desarrollo_curricular'].includes(usuarioCurso.rol);
+        if (idCursoEditando && !cursoEditando) throw new Error('No se encontró el curso');
+        if (cursoEditando?.estado === ESTADO_PRODUCCION) throw new Error('Un curso aprobado no se puede editar');
+        const anterior = cursoEditando?.estado || ESTADO_BORRADOR;
+        const permitidos = [ESTADO_BORRADOR];
+        if (cursoEditando) permitidos.push(ESTADO_INACTIVO);
+        if (anterior === ESTADO_BORRADOR && cursoEditando?.revisionSolicitada && aprobador) permitidos.push(ESTADO_PRODUCCION);
+        llenarSelect('estado', opcionesPorNombre(catalogos.estados.filter(e=>permitidos.includes(e.nombre))), 'Seleccione un estado');
+        document.getElementById('estado').value = anterior;
+        if (cursoEditando?.generarCodigo) {
+            if (aprobador) { casillaGenerarCodigo.disabled=false; campoCodigo.readOnly=false; }
+            else casillaGenerarCodigo.disabled=true;
+        }
+        if (usuarioCurso.rol==='director_escuela') {
+            if (!usuarioCurso.escuela) throw new Error('Su usuario no tiene escuela asignada');
+            selectEscuela.value=usuarioCurso.escuela; actualizarCarreras();
+            if (cursoEditando) selectCarrera.value=cursoEditando.carrera || '';
+        }
+
 
         activarContador('nombre', 'contador_nombre', 100);
         activarContador('nombre_pc', 'contador_nombre_pc', 40);
@@ -571,9 +601,10 @@ async function inicializar() {
         activarContador('desc_larga', 'contador_desc_larga', 300);
         activarContador('meta_desc', 'contador_meta_desc', 155);
 
-        selectEscuela.disabled = false;
+        selectEscuela.disabled = usuarioCurso.rol === "director_escuela";
 
         if (idCursoEditando === null || cursoEditando !== null) {
+            formularioListo = true;
             botonGuardar.disabled = false;
         }
 

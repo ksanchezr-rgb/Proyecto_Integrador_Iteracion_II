@@ -321,3 +321,6 @@ a.btn_cancelar {
     body.pagina-curso-tabs > header, body.pagina-curso-tabs > footer { flex-shrink: 0; }
     #pagina_formulario_curso { flex: 1 1 0; }
 }
+
+#btn_registrar[hidden] { display: none !important; }
+.acciones .btn_tabla { margin: 2px; }

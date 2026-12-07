@@ -324,3 +324,43 @@ a.btn_cancelar {
 
 #btn_registrar[hidden] { display: none !important; }
 .acciones .btn_tabla { margin: 2px; }
+
+/* Sugerencias de Gemini: estilos conservados de la versión actual. */
+.sugerir {
+    margin-top: 8px;
+}
+
+.sugerencia {
+    margin-top: 12px;
+    padding: 14px 16px;
+    border-left: 4px solid var(--azul-principal);
+    border-radius: 6px;
+    background: #eef3fb;
+}
+
+.sugerencia p {
+    margin: 0 0 8px;
+}
+
+.sugerencia .sugerencia_titulo {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.sugerencia .sugerencia_cantidad {
+    font-size: 13px;
+    color: #555555;
+}
+
+.sugerencia_aviso {
+    margin: 8px 0 0;
+}
+
+.sugerencia_botones {
+    display: flex;
+    gap: 8px;
+}
+
+/* Los controles de sugerencias se adaptan al ancho de cada pestaña. */
+#pagina_formulario_curso .sugerencia { overflow-wrap: anywhere; }
+#pagina_formulario_curso .sugerencia_botones { flex-wrap: wrap; }

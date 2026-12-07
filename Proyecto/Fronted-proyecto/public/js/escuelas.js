@@ -182,10 +182,6 @@ async function guardarEscuela(evento) {
 
 async function eliminarEscuela(escuela) {
 
-    if (!confirm(Idioma.traducir(`¿Eliminar "${escuela.nombre}"?`))) {
-        return;
-    }
-
     try {
         const resultado = await pedirApi(
             'DELETE', `/escuelas/${escuela._id}`

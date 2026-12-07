@@ -2,6 +2,17 @@
 window.Idioma = (function () {
     'use strict';
     const diccionario = {
+        "No se pudo obtener una sugerencia": "Could not get a suggestion",
+        "Se alcanzó el límite de consultas a Gemini. Espere un minuto.": "Gemini request limit reached. Wait a minute.",
+        "El máximo de caracteres no es válido": "Invalid character limit",
+        "El contexto no es válido": "Invalid context",
+        "Falta el texto": "Text is required",
+        "Pidiendo sugerencia…": "Requesting suggestion…",
+        "Escriba un texto antes de pedir una sugerencia": "Enter some text before requesting a suggestion",
+        "Descartar": "Discard",
+        "Usar sugerencia": "Use suggestion",
+        "Sugerencia de Gemini": "Gemini suggestion",
+        "Sugerir mejora": "Suggest improvement",
         "ACCIONES": "ACTIONS",
         "ADMINISTRACIÓN ACADÉMICA": "ACADEMIC ADMINISTRATION",
         "Acceso protegido y controlado por roles.": "Secure access controlled by roles.",
@@ -450,13 +461,15 @@ window.Idioma = (function () {
     const originales = new WeakMap();
     const atributos = new WeakMap();
     const atributosUI = ['placeholder', 'title', 'aria-label', 'alt'];
-    const selectorUI = 'header, footer, button, label, th, dt, h1, h2, h3, h4, h5, h6, title, .vacio, .estado, .pendiente_codigo, .error, .aviso, .mensaje, [role="status"], [role="alert"], #conteo, #ayuda_pestana, #paso_curso, #edad_calculada, #error_formulario, #acceso-reportes, #conf-destinatarios, #res-destinatarios, #enlaces-vista, #aviso_edicion';
+    const selectorUI = 'header, footer, button, label, legend, .sugerencia_titulo, .sugerencia_cantidad, th, dt, h1, h2, h3, h4, h5, h6, title, .vacio, .estado, .pendiente_codigo, .error, .aviso, .mensaje, [role="status"], [role="alert"], #conteo, #ayuda_pestana, #paso_curso, #edad_calculada, #error_formulario, #acceso-reportes, #conf-destinatarios, #res-destinatarios, #enlaces-vista, #aviso_edicion';
     const normalizar = texto => texto.trim().replace(/\s+/g, ' ');
 
     function ingles(texto) {
         const limpio = normalizar(texto);
         if (Object.prototype.hasOwnProperty.call(diccionario, limpio)) return diccionario[limpio];
-        let m = limpio.match(/^Mostrando (\d+) de (\d+) (.+)$/);
+        let m = limpio.match(/^La sugerencia tiene (\d+) caracteres y el máximo es (\d+)\. Pida otra sugerencia\.$/);
+        if (m) return 'The suggestion has ' + m[1] + ' characters and the limit is ' + m[2] + '. Request another suggestion.';
+        m = limpio.match(/^Mostrando (\d+) de (\d+) (.+)$/);
         if (m) {
             const tipos = { registros: 'records', cursos: 'courses', usuarios: 'users', escuelas: 'schools', carreras: 'degree programs', áreas: 'SFIA areas', metodologías: 'methodologies', estados: 'statuses', niveles: 'levels', monedas: 'currencies', certificaciones: 'certifications', temáticas: 'topics' };
             if (tipos[m[3]]) return 'Showing ' + m[1] + ' of ' + m[2] + ' ' + tipos[m[3]];

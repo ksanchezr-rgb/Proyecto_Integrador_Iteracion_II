@@ -125,20 +125,20 @@
 
                         <div class="campo col-12 col-md-6">
                             <label class="form-label fw-bold small text-uppercase etiqueta" for="desc_corta">DESCRIPCIÓN CORTA</label>
-                            <textarea class="form-control entrada" id="desc_corta" rows="3" maxlength="250"></textarea>
+                            <textarea class="form-control entrada" id="desc_corta" rows="3" maxlength="250" data-sugerir="la descripción corta de un curso universitario"></textarea>
                             <div class="contador" id="contador_desc_corta">0 / 250</div>
                             <span class="text-danger small error" id="error_desc_corta"></span>
                         </div>
 
                         <div class="campo col-12 col-lg-6">
                             <label class="form-label fw-bold small text-uppercase etiqueta" for="desc_larga">DESCRIPCIÓN LARGA</label>
-                            <textarea class="form-control entrada" id="desc_larga" rows="5" maxlength="300"></textarea>
+                            <textarea class="form-control entrada" id="desc_larga" rows="5" maxlength="300" data-sugerir="la descripción larga de un curso universitario"></textarea>
                             <div class="contador" id="contador_desc_larga">0 / 300</div>
                         </div>
 
                         <div class="campo col-12 col-lg-6">
                             <label class="form-label fw-bold small text-uppercase etiqueta" for="meta_desc">META DESCRIPCIÓN</label>
-                            <textarea class="form-control entrada" id="meta_desc" rows="2" maxlength="155"></textarea>
+                            <textarea class="form-control entrada" id="meta_desc" rows="2" maxlength="155" data-sugerir="la meta descripción de un curso universitario, pensada para buscadores"></textarea>
                             <div class="contador" id="contador_meta_desc">0 / 155</div>
                             <span class="text-danger small error" id="error_meta_desc"></span>
                         </div>
@@ -344,6 +344,7 @@
     <script src="../js/ui.js"></script>
     <script src="../js/cursos_comun.js"></script>
     <script src="../js/formulario_curso.js"></script>
+    <script src="../js/sugerencias.js"></script>
     <script src="../js/menu.js"></script>
 </body>
 </html>

@@ -62,7 +62,7 @@ function listar() {
             '<td>' + esc(nivel.nivel) + '</td>' +
             '<td>' +
                 '<button type="button" class="btn_tabla" data-accion="editar" data-indice="' + i + '">EDITAR</button>' +
-                '<button type="button" class="btn btn-sm btn_eliminar" data-indice="' + i + '">' + 'ELIMINAR' +'</button>' +
+                '<button type="button" class="btn btn-sm btn_eliminar" data-accion="eliminar" data-indice="' + i + '">' + 'ELIMINAR' +'</button>' +
             '</td>' +
         '</tr>';
     }
@@ -168,11 +168,6 @@ async function guardarNivel(evento) {
 }
 
 async function eliminarNivel(nivel) {
-
-    if (!confirm(Idioma.traducir(`¿Eliminar "${nivel.nombre}"?`))) {
-        return;
-    }
-
     try {
         const resultado = await pedirApi(
             'DELETE', `/niveles/${nivel._id}`

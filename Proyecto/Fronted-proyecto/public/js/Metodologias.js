@@ -159,10 +159,6 @@ async function guardarMetodologia(evento) {
 
 async function eliminarMetodologia(metodologia) {
 
-    if (!confirm(Idioma.traducir(`¿Eliminar "${metodologia.nombre}"?`))) {
-        return;
-    }
-
     try {
         const resultado = await pedirApi(
             'DELETE', `/metodologias/${metodologia._id}`

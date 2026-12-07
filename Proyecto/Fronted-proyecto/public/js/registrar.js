@@ -245,7 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 setTimeout(() => {
-                    window.location.href = 'inicio_para_catalogos.html';
+                    window.location.href = 'iniciar_sesion.html';
                 }, 2000);
             } catch (error) {
                 mostrarErrorGlobal(error.message || 'No se pudo registrar el usuario en la API.');

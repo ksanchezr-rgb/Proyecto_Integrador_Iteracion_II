@@ -216,10 +216,6 @@ function mostrarAvisoDeRegistro() {
 
 async function eliminarCurso(curso) {
 
-    if (!confirm(Idioma.traducir(`¿Eliminar "${curso.nombre}"?`))) {
-        return;
-    }
-
     try {
         const resultado = await pedirApi(
             'DELETE', `/cursos/${curso._id}`

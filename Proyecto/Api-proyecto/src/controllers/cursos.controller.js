@@ -1,4 +1,5 @@
 // cursos.controller.js: recibe las peticiones de cursos.
+const mongoose = require('mongoose');
 const Curso = require('../models/Curso');
 const { ROLES } = require('../config/roles');
 const { BORRADOR, APROBADO, INACTIVO, estadoCurso } = require('../config/estadosCurso');
@@ -347,7 +348,7 @@ async function actualizar(req, res) {
     cursoAnterior.set(datos);
 
     if (cursoAnterior.codigo && await Curso.exists({
-        _id: { $ne: cursoAnterior._id },
+        _id: mongoose.trusted({ $ne: cursoAnterior._id }),
         codigo: cursoAnterior.codigo
     })) {
         return res.status(409).json({

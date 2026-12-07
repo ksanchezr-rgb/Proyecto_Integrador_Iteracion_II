@@ -241,6 +241,7 @@ function iniciarModoModificar() {
         'GUARDAR CAMBIOS';
 
     cargarCursoEnFormulario(cursoEditando);
+    mostrarDocumentosActuales(cursoEditando);
 }
  
 /* ---------- Contadores de caracteres ---------- */
@@ -300,7 +301,7 @@ function limpiarError(id) {
 }
  
 function limpiarErrores() {
-    CAMPOS_CON_ERROR.forEach(limpiarError);
+    [...CAMPOS_CON_ERROR, ...camposDocumentosCurso].forEach(limpiarError);
     document.getElementById('error_formulario').textContent = '';
 }
  
@@ -470,6 +471,7 @@ function validar(datos) {
         if (texto.length > limite[1]) { agregarError(limite[0], limite[2] + ' admite máximo ' + limite[1] + ' caracteres.'); }
     });
  
+    errores.push(...validarDocumentosCurso(cursoEditando, datos.estado === ESTADO_PRODUCCION));
     errores.sort((primero, segundo) => CAMPOS_CON_ERROR.indexOf(primero.id) - CAMPOS_CON_ERROR.indexOf(segundo.id));
  
     // En estado Borrador solo son obligatorios escuela, código y nombre: los demás campos pueden quedar vacíos
@@ -525,7 +527,7 @@ async function guardarCurso(evento) {
     boton.disabled = true;
     try {
         const respuesta = await pedirApi(idCursoEditando === null ? 'POST' : 'PUT',
-            idCursoEditando === null ? '/cursos' : '/cursos/' + encodeURIComponent(idCursoEditando), cursoNuevo);
+            idCursoEditando === null ? '/cursos' : '/cursos/' + encodeURIComponent(idCursoEditando), prepararDocumentosCurso(cursoNuevo));
         sessionStorage.setItem('avisoCurso', respuesta.mensaje);
         if (respuesta.notificacion?.vistasPrevias?.length) sessionStorage.setItem('vistasCurso', JSON.stringify(respuesta.notificacion.vistasPrevias));
         window.location.href = 'cursos.html';

@@ -54,6 +54,12 @@ function nombreCertificacion(codigo, certificaciones) {
     return esc(nombreDe(certificaciones, codigo) || codigo);
 }
  
+function enlacePrograma(curso, campo, tipo) {
+    if (!curso[campo]?.archivoId) return 'Sin adjuntar';
+    const url = URL_API + '/cursos/' + encodeURIComponent(curso._id) + '/documentos/' + tipo;
+    return '<a href="' + esc(url) + '">' + esc(curso[campo].nombre) + '</a>';
+}
+
 function filaDetalle(curso, catalogos) {
     const metodologias = (curso.metodologias || []).map(function (codigo) {
         return esc(nombreDe(catalogos.metodologias, codigo) || codigo);
@@ -76,6 +82,8 @@ function filaDetalle(curso, catalogos) {
         dato('Capacidades', esc(curso.capacidades)) +
         dato('Perfiles', esc(curso.perfiles)) +
         dato('Metadatos', esc(curso.metadatos)) +
+        dato('Programa Word', enlacePrograma(curso, 'programaWord', 'word')) +
+        dato('Programa PDF', enlacePrograma(curso, 'programaPdf', 'pdf')) +
         '</dl></td></tr>';
 }
  
@@ -249,7 +257,11 @@ document.querySelectorAll('.pestana').forEach(function (boton) {
 cuerpoTabla.addEventListener('click', function (evento) {
 
     const revision = evento.target.closest('[data-revision]');
-    if (revision) { location.href = 'reportes.html?curso='+encodeURIComponent(revision.dataset.revision); return; }
+    if (revision) {
+        const curso = cursos.find(c => c._id === revision.dataset.revision);
+        if (!curso?.programaWord?.archivoId || !curso?.programaPdf?.archivoId) { aviso('Adjunte el programa en Word y PDF antes de solicitar revisión.','error'); return; }
+        location.href = 'reportes.html?curso='+encodeURIComponent(revision.dataset.revision); return;
+    }
     const inactivar = evento.target.closest('[data-inactivar]');
     if (inactivar) {
         if (!confirm(Idioma.traducir('¿Marcar este curso como inactivo?'))) return;

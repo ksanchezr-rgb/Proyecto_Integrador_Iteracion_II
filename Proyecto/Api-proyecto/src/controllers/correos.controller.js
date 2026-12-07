@@ -1,4 +1,5 @@
 // correos.controller.js: recibe los datos del curso y envía las notificaciones.
+const documentos = require('../services/documentosCursos');
 const Curso = require('../models/Curso');
 const Escuela = require('../models/Escuela');
 const { alcance, salida } = require('./cursos.controller');
@@ -76,6 +77,10 @@ async function enviar(req, res, aprobado) {
         return res.status(409).json({
             mensaje: 'El estado del curso no corresponde a esta notificación'
         });
+    }
+
+    if (!aprobado && !documentos.completos(curso)) {
+        return res.status(400).json({mensaje:'Adjunte el programa del curso en Word y PDF antes de solicitar revisión'});
     }
 
     // Registrar la primera solicitud de revisión en MongoDB.

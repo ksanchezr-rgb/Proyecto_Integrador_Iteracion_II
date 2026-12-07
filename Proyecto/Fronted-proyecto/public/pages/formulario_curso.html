@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="../css/estilos.css">
     <link rel="stylesheet" href="../css/cursos.css">
     <link href='https://cdn.boxicons.com/fonts/basic/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="../css/documentosCursos.css">
 </head>
 <body class="pagina-curso-tabs min-vh-100 d-flex flex-column bg-white text-dark">
     <header class="navbar navbar-expand-lg navbar-dark header">
@@ -54,6 +55,7 @@
                     <button type="button" class="nav-link" id="tab-certificacion" data-bs-toggle="tab" data-bs-target="#panel-certificacion" role="tab" aria-controls="panel-certificacion" aria-selected="false">Certificación<span class="marca-error" hidden aria-label="Contiene errores"> !</span></button>
                     <button type="button" class="nav-link" id="tab-clasificacion" data-bs-toggle="tab" data-bs-target="#panel-clasificacion" role="tab" aria-controls="panel-clasificacion" aria-selected="false">Clasificación<span class="marca-error" hidden aria-label="Contiene errores"> !</span></button>
                     <button type="button" class="nav-link" id="tab-competencias" data-bs-toggle="tab" data-bs-target="#panel-competencias" role="tab" aria-controls="panel-competencias" aria-selected="false">Competencias<span class="marca-error" hidden aria-label="Contiene errores"> !</span></button>
+                    <button type="button" class="nav-link" id="tab-documentacion" data-bs-toggle="tab" data-bs-target="#panel-documentacion" role="tab" aria-controls="panel-documentacion" aria-selected="false">Documentación<span class="marca-error" hidden aria-label="Contiene errores"> !</span></button>
                 </nav>
                 <div class="tab-content curso-paneles" id="paneles_curso">
                 <fieldset class="grupo tab-pane show active" id="panel-generales" role="tabpanel" aria-labelledby="tab-generales" tabindex="0">
@@ -280,12 +282,33 @@
                     </div>
                 </fieldset>
 
+                <fieldset class="grupo tab-pane" id="panel-documentacion" role="tabpanel" aria-labelledby="tab-documentacion" tabindex="0">
+                    <legend>Documentación</legend>
+                    <p class="text-muted">Adjunte el programa del curso en ambos formatos.</p>
+                    <div class="zona-archivo mb-3">
+                        <span class="tipo-documento text-primary">DOC</span>
+                        <label class="form-label fw-bold d-block" for="programaWord">Documento Word</label>
+                        <p class="text-muted small">.doc o .docx · Máximo 5 MB</p>
+                        <input type="file" class="form-control entrada" id="programaWord" accept=".doc,.docx">
+                        <p class="text-danger small error" id="error_programaWord"></p>
+                        <div id="actual_programaWord"></div>
+                    </div>
+                    <div class="zona-archivo mb-3">
+                        <span class="tipo-documento text-danger">PDF</span>
+                        <label class="form-label fw-bold d-block" for="programaPdf">Documento PDF</label>
+                        <p class="text-muted small">.pdf · Máximo 5 MB</p>
+                        <input type="file" class="form-control entrada" id="programaPdf" accept=".pdf">
+                        <p class="text-danger small error" id="error_programaPdf"></p>
+                        <div id="actual_programaPdf"></div>
+                    </div>
+                    <div class="alert alert-info">Puede guardar un borrador sin archivos. Ambos documentos son obligatorios para solicitar revisión.</div>
+                </fieldset>
                 </div>
                 <p class="text-danger small error" id="error_formulario" role="alert"></p>
  
                 <div class="d-flex flex-wrap align-items-center gap-2 acciones_formulario">
                     <button type="button" class="btn btn-outline-primary" id="tab_anterior">Anterior</button>
-                    <span id="paso_curso" class="small text-secondary" aria-live="polite">1 de 6</span>
+                    <span id="paso_curso" class="small text-secondary" aria-live="polite">1 de 7</span>
                     <button type="button" class="btn btn-outline-primary" id="tab_siguiente">Siguiente</button>
                     <div class="flex-grow-1"></div>
                     <a class="btn btn-secondary fw-bold small px-3 py-2 btn_cancelar" href="cursos.html">CANCELAR</a>
@@ -343,6 +366,7 @@
     <script src="../js/api.js"></script>
     <script src="../js/ui.js"></script>
     <script src="../js/cursos_comun.js"></script>
+    <script src="../js/documentosCursos.js"></script>
     <script src="../js/formulario_curso.js"></script>
     <script src="../js/sugerencias.js"></script>
     <script src="../js/menu.js"></script>

@@ -4,6 +4,7 @@ const Curso = require('../models/Curso');
 const { ROLES } = require('../config/roles');
 const { BORRADOR, APROBADO, INACTIVO, estadoCurso } = require('../config/estadosCurso');
 const { notificar, resumen } = require('../services/notificacionesCurso');
+const documentos = require('../services/documentosCursos');
 const eventos = require('../services/eventos');
 
 // Revisa si el usuario tiene permiso para aprobar cursos.
@@ -162,7 +163,7 @@ async function crear(req, res) {
         datos.fechaModificacionMetadata = new Date();
     }
 
-    const curso = await Curso.create(datos);
+    const curso = await documentos.guardar(new Curso(datos), req.files);
     eventos.avisar('curso', {
     accion: 'registrado',
     nombre: curso.nombre,
@@ -369,6 +370,10 @@ async function actualizar(req, res) {
         });
     }
 
+    if (estadoSiguiente === APROBADO && !['programaWord','programaPdf'].every(c => cursoAnterior[c]?.archivoId || req.files?.[c]?.[0])) {
+        return res.status(400).json({mensaje:'Adjunte el programa en Word y PDF antes de aprobar'});
+    }
+
     // Reiniciar la solicitud cuando se inactiva o reactiva el curso.
     if (estadoAnterior === INACTIVO || estadoSiguiente === INACTIVO) {
         cursoAnterior.revisionSolicitada = false;
@@ -379,7 +384,7 @@ async function actualizar(req, res) {
     }
 
     // save valida el documento y guarda los cambios en MongoDB.
-    const curso = await cursoAnterior.save();
+    const curso = await documentos.guardar(cursoAnterior, req.files);
 
     // Notificar la aprobación después de guardar el curso.
     let notificacion = null;
@@ -435,6 +440,7 @@ async function eliminar(req, res) {
             mensaje: 'El curso cambió; actualice la lista'
         });
     }
+    await documentos.borrar([curso.programaWord?.archivoId, curso.programaPdf?.archivoId]);
     eventos.avisar('curso', {
         accion: 'eliminado',
         nombre: curso.nombre,

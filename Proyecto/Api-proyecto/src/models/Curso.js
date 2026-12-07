@@ -2,6 +2,9 @@ const mongoose = require('mongoose');
 const { BORRADOR, APROBADO, INACTIVO, estadoCurso } = require('../config/estadosCurso');
 const cursoSchema = new mongoose.Schema({
 
+    programaWord: { archivoId: mongoose.Schema.Types.ObjectId, nombre: String },
+    programaPdf: { archivoId: mongoose.Schema.Types.ObjectId, nombre: String },
+
     // INFORMACIÓN GENERAL
     escuela: {
         type: String,

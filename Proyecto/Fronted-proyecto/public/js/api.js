@@ -11,8 +11,12 @@ async function pedirApi(metodo, ruta, datos) {
     const opciones = { method: metodo, headers: {}, credentials: 'include' };
 
     if (datos !== undefined) {
-        opciones.headers['Content-Type'] = 'application/json';
-        opciones.body = JSON.stringify(datos);
+        if (datos instanceof FormData) {
+            opciones.body = datos;
+        } else {
+            opciones.headers['Content-Type'] = 'application/json';
+            opciones.body = JSON.stringify(datos);
+        }
     }
 
     // 2. Envía la petición y espera la respuesta.

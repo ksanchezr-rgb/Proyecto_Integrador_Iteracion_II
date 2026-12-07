@@ -4,6 +4,7 @@ const Curso = require('../models/Curso');
 const { ROLES } = require('../config/roles');
 const { BORRADOR, APROBADO, INACTIVO, estadoCurso } = require('../config/estadosCurso');
 const { notificar, resumen } = require('../services/notificacionesCurso');
+const eventos = require('../services/eventos');
 
 // Revisa si el usuario tiene permiso para aprobar cursos.
 function puedeAprobar(usuario) {
@@ -162,6 +163,11 @@ async function crear(req, res) {
     }
 
     const curso = await Curso.create(datos);
+    eventos.avisar('curso', {
+    accion: 'registrado',
+    nombre: curso.nombre,
+    codigo: curso.codigo || ''
+});
 
     res.status(201).json({
         mensaje: 'Curso registrado como borrador',
@@ -388,7 +394,11 @@ async function actualizar(req, res) {
             mensaje += '; no se pudo enviar la notificación. Reintente desde Reportes.';
         }
     }
-
+    eventos.avisar('curso', {
+    accion: 'actualizado',
+    nombre: curso.nombre,
+    codigo: curso.codigo || ''
+});
     res.json({
         mensaje,
         curso: salida(curso),
@@ -425,7 +435,11 @@ async function eliminar(req, res) {
             mensaje: 'El curso cambió; actualice la lista'
         });
     }
-
+    eventos.avisar('curso', {
+        accion: 'eliminado',
+        nombre: curso.nombre,
+        codigo: curso.codigo || ''
+    });
     res.json({
         mensaje: 'Curso eliminado'
     });

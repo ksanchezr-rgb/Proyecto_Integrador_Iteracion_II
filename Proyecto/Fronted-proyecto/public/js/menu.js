@@ -19,13 +19,24 @@
     ] : [
         ...(modo === 'registro' ? [] : principal),
         { texto: 'ES / EN', boton: true, clase: 'btn_header btn_idioma' },
-        { texto: 'SALIR', boton: true, clase: 'btn_header btn_salir' }
+        { texto: 'SALIR', boton: true, clase: 'btn_header btn_salir' },
+        {
+            texto: 'Activar notificaciones',
+            boton: true,
+            idLi: 'opcion-notificaciones',
+            idBoton: 'boton-notificaciones',
+            clase: 'btn text-white fw-bold small px-3 py-2 btn_header',
+            oculto: true
+        }
     ];
     lista.replaceChildren();
     opciones.forEach(function (opcion) {
         const li = document.createElement('li');
         li.className = 'elemento_menu';
+        if (opcion.idLi) li.id = opcion.idLi; 
+        if (opcion.oculto) li.hidden = true; 
         const elemento = document.createElement(opcion.boton ? 'button' : 'a');
+        if (opcion.idBoton) elemento.id = opcion.idBoton;
         elemento.textContent = opcion.texto;
         if (opcion.boton) elemento.type = 'button';
         else elemento.href = opcion.url;

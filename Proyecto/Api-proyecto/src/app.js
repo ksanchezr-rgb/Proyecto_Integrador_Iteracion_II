@@ -3,6 +3,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const conectarDB = require('./db');
+const eventosRoutes = require('./routes/eventos.routes');
 
 const carrerasRoutes = require('./routes/carreras.routes');
 const metodologiasRoutes = require('./routes/metodologias.routes');
@@ -39,6 +40,7 @@ app.get('/api', (req, res) => {
 });
 
 // 4. Conecta las rutas de los catálogos y formularios.
+app.use('/api/eventos', eventosRoutes);
 app.use('/api/carreras', carrerasRoutes);
 app.use('/api/metodologias', metodologiasRoutes);
 app.use('/api/certificaciones', certificacionesRoutes);
@@ -59,6 +61,8 @@ app.get('/api/monedas', (req,res)=>res.json([{nombre:'DOLARES',simbolo:'$'},{nom
 // 5. Manejo de errores.
 app.use(rutaNoEncontrada);
 app.use(manejarErrores);
+
+
 
 // 6. Conecta con MongoDB y, si lo logra, inicia el servidor.
 async function iniciar() {

@@ -22,9 +22,8 @@ async function cargarTematicas() {
         listar();
     } catch (error) {
         aviso(error.message, 'error');
-                document.getElementById('cuerpo_tabla').innerHTML =
-        '<tr><td colspan="4" class="vacio text-center text-danger py-3">' +
-        esc(error.message || 'No se pudieron cargar los datos.') +
+        document.getElementById('cuerpo_tabla').innerHTML =
+        '<tr><td colspan="4" class="vacio text-center text-danger py-3">' 
         '</td></tr>';
         document.getElementById('conteo').textContent = 'Mostrando 0 de 0 registros';
     }

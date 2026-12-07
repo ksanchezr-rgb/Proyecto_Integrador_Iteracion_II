@@ -266,3 +266,11 @@ input[type="password"]::-webkit-credentials-auto-fill-button {
     color: #334155;
     font-weight: 600;
 }
+.btn-login {
+    background-color: #03265A;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    text-decoration: none;
+}

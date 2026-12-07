@@ -12,6 +12,7 @@ const sesionRoutes = require('./routes/sesion.routes');
 const areaSfiaRoutes = require('./routes/area_sfia.routes');
 const tematicasRoutes = require('./routes/tematicas.routes');
 const nivelesRoutes = require('./routes/niveles.routes');
+const sugerenciasRoutes = require('./routes/sugerencias.routes');
 const escuelasRoutes = require('./routes/escuelas.routes');
 const correosRoutes = require('./routes/correos.routes');
 const { BORRADOR, APROBADO, INACTIVO } = require('./config/estadosCurso');
@@ -51,6 +52,7 @@ app.use('/api/niveles', nivelesRoutes);
 app.use('/api/escuelas', escuelasRoutes);
 app.use('/api/cursos', cursosRoutes);
 app.use('/api/correos', correosRoutes);
+app.use('/api/sugerencias', sugerenciasRoutes);
 // Catálogos fijos
 app.get('/api/estados-curso', (req,res)=>res.json([BORRADOR,APROBADO,INACTIVO].map(nombre=>({nombre}))));
 app.get('/api/modalidades', (req,res)=>res.json(['Virtual','Presencial','Híbrida'].map(nombre=>({nombre}))));

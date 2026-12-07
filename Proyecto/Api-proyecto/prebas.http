@@ -904,3 +904,9 @@ GET {{api}}/usuarios
 
 ### CHECK 4: cerrar sesión
 DELETE {{api}}/sesion
+
+### Sugerencia de Gemini: debe responder 200
+POST {{api}}/sugerencias
+Content-Type: application/json
+
+{"texto":"curso de redes basico para principiantes sin experiencia","contexto":"la descripción corta de un curso","maximo":250}

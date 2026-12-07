@@ -10,11 +10,14 @@ const INSTRUCCIONES = [
 let cliente = null;
 
 function obtenerCliente() {
-  if (!cliente) {
-    cliente = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  }
+    if (!cliente) {
+        cliente = new GoogleGenAI({
+            vertexai: false,
+            apiKey: process.env.GEMINI_API_KEY
+        });
+    }
 
-  return cliente;
+    return cliente;
 }
 
 async function mejorarTexto(texto, contexto, maximo) {

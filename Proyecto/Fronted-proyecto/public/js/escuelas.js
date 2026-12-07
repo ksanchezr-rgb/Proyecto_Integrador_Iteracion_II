@@ -182,7 +182,7 @@ async function guardarEscuela(evento) {
 
 async function eliminarEscuela(escuela) {
 
-    if (!confirm(`¿Eliminar "${escuela.nombre}"?`)) {
+    if (!confirm(Idioma.traducir(`¿Eliminar "${escuela.nombre}"?`))) {
         return;
     }
 

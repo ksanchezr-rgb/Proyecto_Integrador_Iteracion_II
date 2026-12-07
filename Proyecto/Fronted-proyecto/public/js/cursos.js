@@ -216,7 +216,7 @@ function mostrarAvisoDeRegistro() {
 
 async function eliminarCurso(curso) {
 
-    if (!confirm(`¿Eliminar "${curso.nombre}"?`)) {
+    if (!confirm(Idioma.traducir(`¿Eliminar "${curso.nombre}"?`))) {
         return;
     }
 
@@ -256,7 +256,7 @@ cuerpoTabla.addEventListener('click', function (evento) {
     if (revision) { location.href = 'reportes.html?curso='+encodeURIComponent(revision.dataset.revision); return; }
     const inactivar = evento.target.closest('[data-inactivar]');
     if (inactivar) {
-        if (!confirm('¿Marcar este curso como inactivo?')) return;
+        if (!confirm(Idioma.traducir('¿Marcar este curso como inactivo?'))) return;
         inactivar.disabled = true;
         pedirApi('POST','/cursos/'+encodeURIComponent(inactivar.dataset.inactivar)+'/inactivar')
             .then(r=>{aviso(r.mensaje,'exito');return cargarCursos();}).catch(e=>{aviso(e.message,'error');inactivar.disabled=false;});

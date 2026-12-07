@@ -159,7 +159,7 @@ async function guardarMetodologia(evento) {
 
 async function eliminarMetodologia(metodologia) {
 
-    if (!confirm(`¿Eliminar "${metodologia.nombre}"?`)) {
+    if (!confirm(Idioma.traducir(`¿Eliminar "${metodologia.nombre}"?`))) {
         return;
     }
 

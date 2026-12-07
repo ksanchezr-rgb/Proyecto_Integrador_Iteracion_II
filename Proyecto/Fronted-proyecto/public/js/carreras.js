@@ -244,7 +244,7 @@ async function guardarCarrera(evento) {
 
 async function eliminarCarrera(carrera) {
 
-    if (!confirm(`¿Eliminar "${carrera.nombre}"?`)) {
+    if (!confirm(Idioma.traducir(`¿Eliminar "${carrera.nombre}"?`))) {
         return;
     }
 

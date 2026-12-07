@@ -134,7 +134,7 @@ async function guardarArea(evento) {
 
 async function eliminarArea(area) {
 
-    if (!confirm(`¿Eliminar "${area.nombre}"?`)) {
+    if (!confirm(Idioma.traducir(`¿Eliminar "${area.nombre}"?`))) {
         return;
     }
 

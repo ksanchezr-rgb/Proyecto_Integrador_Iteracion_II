@@ -82,8 +82,8 @@
 
     // Completa los datos ya disponibles sin esperar la consulta de destinatarios.
     function completarCampos(prefijo, curso, escuela) {
-        el(prefijo, 'codigo').value = curso.codigo || 'Pendiente de asignación manual';
-        el(prefijo, 'estado').value = curso.estado || '';
+        el(prefijo, 'codigo').value = curso.codigo || Idioma.traducir('Pendiente de asignación manual');
+        el(prefijo, 'estado').value = Idioma.traducir(curso.estado || '');
         el(prefijo, 'nombre').value = curso.nombre || '';
         el(prefijo, 'escuela').value = escuela || curso.escuela || '';
     }
@@ -150,6 +150,15 @@
             console.error('Error al consultar el curso:', error);
         }
     }
+
+    document.addEventListener('idioma:cambio', function () {
+        configuracion.forEach(function (config) {
+            const curso = cursos.find(item => String(item._id) === el(config.p, 'curso').value);
+            if (!curso) return;
+            el(config.p, 'estado').value = Idioma.traducir(curso.estado || '');
+            if (!curso.codigo) el(config.p, 'codigo').value = Idioma.traducir('Pendiente de asignación manual');
+        });
+    });
 
     configuracion.forEach(config => {
         const form = document.getElementById(config.form);

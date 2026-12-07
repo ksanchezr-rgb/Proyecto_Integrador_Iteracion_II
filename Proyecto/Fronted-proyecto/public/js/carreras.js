@@ -244,10 +244,6 @@ async function guardarCarrera(evento) {
 
 async function eliminarCarrera(carrera) {
 
-    if (!confirm(Idioma.traducir(`¿Eliminar "${carrera.nombre}"?`))) {
-        return;
-    }
-
     try {
         const resultado = await pedirApi(
             'DELETE', `/carreras/${carrera._id}`

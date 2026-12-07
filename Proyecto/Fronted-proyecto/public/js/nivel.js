@@ -168,11 +168,6 @@ async function guardarNivel(evento) {
 }
 
 async function eliminarNivel(nivel) {
-
-    if (!confirm(Idioma.traducir(`¿Eliminar "${nivel.nombre}"?`))) {
-        return;
-    }
-
     try {
         const resultado = await pedirApi(
             'DELETE', `/niveles/${nivel._id}`

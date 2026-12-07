@@ -134,11 +134,6 @@ async function guardarTematica(evento) {
 }
 
 async function eliminarTematica(tematica) {
-
-    if (!confirm(Idioma.traducir(`¿Eliminar "${tematica.nombre}"?`))) {
-        return;
-    }
-
     try {
         const resultado = await pedirApi(
             'DELETE', `/tematicas/${tematica._id}`

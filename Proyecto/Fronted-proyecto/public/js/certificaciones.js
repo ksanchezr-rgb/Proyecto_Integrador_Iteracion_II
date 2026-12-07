@@ -178,10 +178,6 @@ async function guardarCertificacion(evento) {
 
 async function eliminarCertificacion(certificacion) {
 
-    if (!confirm(Idioma.traducir(`¿Eliminar "${certificacion.nombre}"?`))) {
-        return;
-    }
-
     try {
         const resultado = await pedirApi(
             'DELETE', `/certificaciones/${certificacion._id}`

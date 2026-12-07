@@ -134,10 +134,6 @@ async function guardarArea(evento) {
 
 async function eliminarArea(area) {
 
-    if (!confirm(Idioma.traducir(`¿Eliminar "${area.nombre}"?`))) {
-        return;
-    }
-
     try {
         const resultado = await pedirApi(
             'DELETE', `/area_sfia/${area._id}`

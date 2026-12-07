@@ -18,6 +18,7 @@ function agregarSugerencias(campo) {
     titulo.textContent = 'Sugerencia de Gemini';
 
     const texto = document.createElement('p');
+    texto.setAttribute('data-no-traducir', '');
 
     const cantidad = document.createElement('p');
     cantidad.className = 'sugerencia_cantidad';

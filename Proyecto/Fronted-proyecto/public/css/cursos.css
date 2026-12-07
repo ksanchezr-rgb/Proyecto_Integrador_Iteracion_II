@@ -127,29 +127,48 @@ a.btn_cancelar {
     display: block;
 }
  
-.grupo {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-    margin: 0 0 20px;
-    padding: 18px 20px 20px;
-    background-color: #ffffff;
-    border: 1px solid #ccc;
-    border-left: 4px solid #084599;
-    border-radius: 4px;
+/* Tarjetas de formulario con distribución responsive de Bootstrap. */
+#pagina_formulario_curso .cursos_contenedor {
+    width: min(94%, 1200px);
+    padding: clamp(16px, 3vw, 32px);
+    margin: 32px auto;
+    background: #f6f8fb;
+    border-color: #dce4ef;
+    border-radius: 12px;
 }
- 
+.grupo {
+    min-width: 0;
+    margin: 0 0 22px;
+    padding: 20px;
+    background-color: #ffffff;
+    border: 1px solid #dce4ef;
+    border-left: 4px solid #084599;
+    border-radius: 8px;
+}
 .grupo legend {
-    padding: 0 8px;
-    font-size: 1rem;
-    font-weight: bold;
+    float: none;
+    width: 100%;
+    padding: 0 0 10px;
+    margin: 0 0 14px;
+    border-bottom: 1px solid #e4eaf2;
+    font-size: 1.05rem;
+    font-weight: 700;
     color: #084599;
 }
- 
-.grupo .campo_completo {
-    grid-column: 1 / -1;
+.grupo .campo { min-width: 0; }
+.grupo .etiqueta { display: block; margin-bottom: 6px; }
+.grupo .entrada { min-height: 40px; border-radius: 6px; }
+.grupo textarea.entrada { resize: vertical; }
+.grupo .error:not(:empty) { display: block; margin-top: 4px; }
+.grupo .check_linea { margin-top: 8px; align-items: flex-start; }
+.grupo .check_linea input { flex-shrink: 0; }
+.acciones_formulario { padding-top: 12px; border-top: 1px solid #dce4ef; }
+@media (max-width: 575px) {
+    #pagina_formulario_curso .cursos_contenedor { margin: 16px auto; }
+    .grupo { padding: 14px; }
+    .acciones_formulario > * { flex: 1 1 100%; }
 }
- 
+
 .contador {
     margin-top: 3px;
     font-size: 0.75rem;
@@ -211,8 +230,102 @@ a.btn_cancelar {
 .ayuda_inicial {
     margin: -10px 0 18px;
 }
+/* Formulario por pestañas: solo afecta a registrar/modificar curso. */
+#pagina_formulario_curso .curso-tabs { gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
+#pagina_formulario_curso .curso-tabs .nav-link { color: #475569; font-size: .85rem; font-weight: 600; padding: .55rem .8rem; }
+#pagina_formulario_curso .curso-tabs .nav-link.active { background: #084599; border-color: #084599; color: #fff; }
+#pagina_formulario_curso .curso-tabs .nav-link.pestana-error { color: #b91c1c; background: #fee2e2; border-color: #dc2626; }
+#pagina_formulario_curso .curso-tabs .nav-link.pestana-error.active { color: #fff; background: #b91c1c; border-color: #b91c1c; }
+#pagina_formulario_curso .marca-error { font-weight: 800; }
+#pagina_formulario_curso .curso-paneles { min-height: 0; padding: 8px 2px; }
+#pagina_formulario_curso .curso-paneles .grupo { margin: 0; padding: 14px; }
+#pagina_formulario_curso .grupo .row { --bs-gutter-y: .65rem; }
+#pagina_formulario_curso .grupo .entrada { min-height: 36px; font-size: .9rem; }
+#pagina_formulario_curso .grupo .etiqueta { margin-bottom: 3px; }
+#pagina_formulario_curso .grupo textarea.entrada { resize: vertical; }
+#pagina_formulario_curso .error:empty { display: none; }
+#pagina_formulario_curso #error_formulario { margin: 4px 0; flex-shrink: 0; }
+#pagina_formulario_curso #btn_guardar {
+    --bs-btn-bg: #084599; --bs-btn-border-color: #084599;
+    --bs-btn-hover-bg: #03265a; --bs-btn-hover-border-color: #03265a;
+    --bs-btn-active-bg: #03265a; --bs-btn-active-border-color: #03265a;
+    --bs-btn-disabled-bg: #084599; --bs-btn-disabled-border-color: #084599;
+    --bs-btn-disabled-opacity: .65;
+    color: #fff;
+}
+#pagina_formulario_curso .acciones_formulario { flex-shrink: 0; }
+#pagina_formulario_curso .acciones_formulario .btn { min-height: 38px; }
+/* En escritorio el documento no se desplaza: solo el panel si excede el espacio. */
+@media (min-width: 992px) and (min-height: 650px) {
+    body.pagina-curso-tabs { height: 100dvh; min-height: 0 !important; overflow: hidden; }
+    #pagina_formulario_curso { min-height: 0; display: flex; flex-direction: column; }
+    #pagina_formulario_curso .cursos_contenedor { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 12px auto; padding: 16px 22px; }
+    #pagina_formulario_curso .seccion_titulo { margin-bottom: 14px !important; }
+    #pagina_formulario_curso .enlace_volver { margin-bottom: 6px; }
+    #pagina_formulario_curso .ayuda_inicial { margin: 0 0 8px; }
+    #pagina_formulario_curso .formulario_curso { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    #pagina_formulario_curso .curso-paneles { flex: 1; overflow-y: auto; overflow-x: hidden; }
+    #pagina_formulario_curso .alert { padding: 6px 10px; margin-bottom: 6px; font-size: .8rem; max-height: 70px; overflow-y: auto; }
+}
+@media (max-width: 575px) {
+    #pagina_formulario_curso .curso-tabs .nav-link { flex: 1 1 45%; }
+    #pagina_formulario_curso .acciones_formulario > * { flex: 0 1 auto; }
+    #pagina_formulario_curso .acciones_formulario .flex-grow-1 { flex-basis: 100%; }
+}
 
+/* Formulario integrado en la página, sin tarjeta exterior. */
+#pagina_formulario_curso .cursos_contenedor {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 16px clamp(16px, 3vw, 48px);
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    box-shadow: none;
+}
+#pagina_formulario_curso .curso-paneles { padding: 10px 3px; }
+#pagina_formulario_curso .curso-paneles .grupo {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 8px 0 4px;
+    box-shadow: none;
+}
+#pagina_formulario_curso .grupo legend {
+    border: 0;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+}
+#pagina_formulario_curso .curso-tabs { border-bottom: 1px solid #dce4ef; }
+#pagina_formulario_curso .curso-tabs .nav-link {
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    margin-bottom: -1px;
+}
+#pagina_formulario_curso .curso-tabs .nav-link.active {
+    background: #fff;
+    color: #084599;
+    border-bottom-color: #084599;
+}
+#pagina_formulario_curso .curso-tabs .nav-link.pestana-error,
+#pagina_formulario_curso .curso-tabs .nav-link.pestana-error.active {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-bottom-color: #dc2626;
+}
+#pagina_formulario_curso .grupo .row { --bs-gutter-x: 1.5rem; }
+@media (min-width: 992px) and (min-height: 650px) {
+    #pagina_formulario_curso .cursos_contenedor { margin: 0; }
+    body.pagina-curso-tabs > header, body.pagina-curso-tabs > footer { flex-shrink: 0; }
+    #pagina_formulario_curso { flex: 1 1 0; }
+}
 
+#btn_registrar[hidden] { display: none !important; }
+.acciones .btn_tabla { margin: 2px; }
+
+/* Sugerencias de Gemini: estilos conservados de la versión actual. */
 .sugerir {
     margin-top: 8px;
 }
@@ -247,3 +360,7 @@ a.btn_cancelar {
     display: flex;
     gap: 8px;
 }
+
+/* Los controles de sugerencias se adaptan al ancho de cada pestaña. */
+#pagina_formulario_curso .sugerencia { overflow-wrap: anywhere; }
+#pagina_formulario_curso .sugerencia_botones { flex-wrap: wrap; }

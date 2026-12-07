@@ -14,7 +14,8 @@
     ];
     const opciones = modo === 'publico' ? [
         { texto: 'INICIO', url: 'inicio.html', paginas: ['inicio.html'] },
-        { texto: 'INICIAR SESIÓN', url: 'iniciar_session.html', clase: 'btn-login' }
+        { texto: 'INICIAR SESIÓN', url: 'iniciar_session.html', clase: 'btn-login' },
+        ...(nombrePagina === 'inicio.html' ? [] : [{ texto: 'ES / EN', boton: true, clase: 'btn_header btn_idioma' }])
     ] : [
         ...(modo === 'registro' ? [] : principal),
         { texto: 'ES / EN', boton: true, clase: 'btn_header btn_idioma' },
@@ -39,7 +40,7 @@
                 window.location.replace('iniciar_session.html');
             });
         }
-        // El botón ES/EN conserva su apariencia; no hay traducciones implementadas todavía.
+        // idioma.js gestiona el botón mediante un evento delegado.
         li.appendChild(elemento);
         lista.appendChild(li);
     });

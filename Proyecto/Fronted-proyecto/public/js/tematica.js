@@ -135,7 +135,7 @@ async function guardarTematica(evento) {
 
 async function eliminarTematica(tematica) {
 
-    if (!confirm(`¿Eliminar "${tematica.nombre}"?`)) {
+    if (!confirm(Idioma.traducir(`¿Eliminar "${tematica.nombre}"?`))) {
         return;
     }
 

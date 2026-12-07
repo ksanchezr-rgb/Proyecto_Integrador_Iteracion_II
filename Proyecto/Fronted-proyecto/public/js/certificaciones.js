@@ -178,7 +178,7 @@ async function guardarCertificacion(evento) {
 
 async function eliminarCertificacion(certificacion) {
 
-    if (!confirm(`¿Eliminar "${certificacion.nombre}"?`)) {
+    if (!confirm(Idioma.traducir(`¿Eliminar "${certificacion.nombre}"?`))) {
         return;
     }
 

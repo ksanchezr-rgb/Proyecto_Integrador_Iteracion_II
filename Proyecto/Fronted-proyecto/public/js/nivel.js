@@ -169,7 +169,7 @@ async function guardarNivel(evento) {
 
 async function eliminarNivel(nivel) {
 
-    if (!confirm(`¿Eliminar "${nivel.nombre}"?`)) {
+    if (!confirm(Idioma.traducir(`¿Eliminar "${nivel.nombre}"?`))) {
         return;
     }
 
